@@ -1,7 +1,0 @@
-# Ordre des guichets du centre de santé VR-33
-# Lu au démarrage de l'application. Chaque ligne est un guichet visité dans l'ordre.
-# Un guichet qui renvoie au bon en cas d'erreur est indique par "->" suivi du guichet cible.
-
-accueil
-caisse
-consultation
