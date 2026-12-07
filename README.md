@@ -1,4 +1,4 @@
-# VR-33 — Le centre de santé et ses trois guichets
+# VR-33 - Le centre de santé et ses trois guichets
 
 ## Sujet
 Rebâtir en réalité virtuelle, au mètre, une pièce réelle : le centre de santé de quartier avec ses trois guichets.
