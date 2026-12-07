@@ -15,7 +15,7 @@ Passer à l'accueil, puis à la caisse, puis en salle de consultation, **dans ce
 - le temps se mesure **étape par étape**, pas seulement au total.
 
 ## Équipe (trinôme)
-- NGONO NGUIETSI VANINA SYLLA (ngonovaninaviky@gmail.com) — cette branche
+- NGONO NGUIETSI VANINA SYLLA (ngonovaninaviky@gmail.com) cette branche
 - BILOA ABADJECK PAOLO VALERY STELANE
 - ESSOUCK IRIS CLARA
 
