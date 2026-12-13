@@ -19,9 +19,9 @@ Projet VR-33 : Le centre de santé et ses trois guichets (ANI-IA-5089, équipe d
 
 | Membre | Module | Dossier |
 |---|---|---|
-| Vanina Sylla Ngono Nguietsi | La pièce : plan coté, meubles, sauvegarde | src/piece/ |
+| Iris Clara Essouck | La pièce : plan coté, meubles, sauvegarde | src/piece/ |
 | Paolo Valery Stelane Biloa Abadjeck | Interaction : tête, yeux, déplacement, saisie d'objets, ticket | src/interaction/ |
-| Iris Clara Essouck | Interface : panneau dans l'espace, son placé (appel du numéro) | src/interface/ |
+| Vanina Sylla Ngono Nguietsi | Interface : panneau dans l'espace, son placé (appel du numéro) | src/interface/ |
 >>>>>>> paolo
 
 ## Module commun
