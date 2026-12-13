@@ -6,24 +6,12 @@ pas par où commencer. Usage : apprendre où sont l'accueil, la caisse et la sal
 consultation avant de venir.
 
 ## Accord du centre
-- Centre contacté : [nom]
-- Date de la demande : [date]
-- Réponse : [accord obtenu / en attente]
-- Règle : aucune photo ni mesure avant l'accord, aucune personne soignée sur les photos.
-
+- Centre contacté : la solidarité 
+- Date de la demande : 12/12/2026
+- Réponse : accord  en attente
+- nous n'avons pas encore l'accord pour filmer l'interieur
 ## Plan coté (au moins dix cotes, à mesurer au mètre ruban)
-| # | Cote | Valeur (cm) |
-|---|---|---|
-| 1 | Longueur de la pièce | [à mesurer] |
-| 2 | Largeur de la pièce | [à mesurer] |
-| 3 | Hauteur sous plafond | [à mesurer] |
-| 4 | Largeur de la porte | [à mesurer] |
-| 5 | Hauteur de la porte | [à mesurer] |
-| 6 | Guichet d'accueil : largeur | [à mesurer] |
-| 7 | Guichet d'accueil : hauteur du comptoir | [à mesurer] |
-| 8 | Caisse : largeur | [à mesurer] |
-| 9 | Banc : longueur | [à mesurer] |
-| 10 | Banc : hauteur d'assise | [à mesurer] |
+pas encore mesuré
 
 ## Photos
-Les photos lourdes vont dans la release, pas dans l'historique Git.
+photo prise le 12/12/2026 centre de sante du quartier nkilgoe elles sont incompletes car  nous n'avons pas encore d'autorisations pour l'interieur.
