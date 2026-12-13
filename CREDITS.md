@@ -37,3 +37,4 @@ Tout ce que l'équipe n'a pas fait elle-même, avec sa source.
 - Le sujet et le cadre du projet : plateforme Rihen, projet de décembre en VR.
 - Plans des modules (src/interface/PLAN.md, src/piece/PLAN.md) et journaux de la semaine 2 d'Iris et de Vanina : rédigés par Paolo avec l'aide de Claude (Anthropic), puis transmis aux deux membres qui les relisent et s'en servent.
 >>>>>>> paolo
+- Exemple MonProjetVR du kit R3D 1.1.0 (auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen) : base de VR33.jenga et de src/main.cpp. Source : kit R3D 1.1.0, Exemples/MonProjetVR.
