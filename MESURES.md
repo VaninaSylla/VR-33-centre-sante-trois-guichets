@@ -19,3 +19,9 @@ mesuré dès l'installation (aucun chiffre n'est inventé).
 
 ## Coût de la stéréo, avant / après optimisation (S4)
 [à mesurer plus tard]
+
+## Machine de Paolo (13/12/2026)
+- Processeur : Intel Core i5-11400H, 2,70 GHz ; 16 Go de RAM ; Windows.
+- Cartes graphiques : NVIDIA GeForce RTX 3050 Laptop GPU et Intel UHD Graphics (portable à deux cartes).
+- Construction `jenga build` (Debug, Jenga 2.12.1, clang-mingw), exemple MonProjetVR : 13,58 s.
+- Le temps d'image (ms par image) n'est pas encore mesuré : il le sera dans le code.

@@ -1,0 +1,15 @@
+﻿# Kit R3D : ne se recopie pas dans le dépôt
+Kits/
+
+# Sorties de construction Jenga
+Build/
+.jenga/
+.nkcode/
+*.o
+*.obj
+*.exe
+*.dll
+*.lib
+*.a
+
+pyrightconfig.json
