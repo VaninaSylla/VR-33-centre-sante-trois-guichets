@@ -13,3 +13,5 @@ Build/
 *.a
 
 pyrightconfig.json
+
+logs/
