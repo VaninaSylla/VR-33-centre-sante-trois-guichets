@@ -71,3 +71,17 @@ Facile à écrire et à relire, sans bibliothèque. Peu extensible.
 **Choix** : option A (à confirmer avec l'équipe).
 
 **Raison** : pour trois guichets, un texte suffit ; le renvoi se calcule à partir de l'ordre.
+
+## Décision 3 : mode de déplacement, téléportation par stations (semaine 2)
+
+**Problème** : la personne servie n'a jamais mis de casque : le déplacement doit être confortable
+et simple, et la tâche passe par trois guichets dans l'ordre.
+
+**Option A** : déplacement continu (on avance en continu). Fluide, mais risque de nausée pour un débutant.
+
+**Option B** : téléportation entre des stations (le départ, puis devant chaque guichet). Peu de risque
+de nausée, facile à apprendre, mais moins libre.
+
+**Choix** : option B, touche T (une station à la fois).
+
+**Raison** : le confort compte autant que la vitesse ; l'ordre des stations suit celui des guichets.

@@ -1,0 +1,9 @@
+﻿# Objets de la piece : nom;type;x;y;z;largeur;hauteur;profondeur (en metres)
+# type : guichet ou banc ; y = hauteur du bas (0 = pose au sol)
+# L'ordre des guichets ci-dessous est l'ordre des stations de teleportation.
+# VALEURS PROVISOIRES : a remplacer par les cotes mesurees (docs/PIECE.md).
+guichet accueil;guichet;-3;0;-6;1.5;1.1;0.6
+guichet caisse;guichet;0;0;-6;1.5;1.1;0.6
+guichet consultation;guichet;3;0;-6;1.5;1.1;0.6
+banc gauche;banc;-2;0;-2;1.8;0.45;0.4
+banc droit;banc;2;0;-2;1.8;0.45;0.4
