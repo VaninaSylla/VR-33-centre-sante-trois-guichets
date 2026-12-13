@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # CREDITS
 
 Tout ce que l'équipe n'a pas fait elle-même est déclaré ici.
@@ -14,3 +15,25 @@ Tout ce que l'équipe n'a pas fait elle-même est déclaré ici.
 
 ## Aide extérieure
 - Aucune à déclarer pour l'instant.
+=======
+﻿# CREDITS
+
+Tout ce que l'équipe n'a pas fait elle-même, avec sa source.
+
+## Outils et kits
+- Kit R3D 1.1.0 (NKXR, NKRenderer, NKRHI, NKAudio) : Nkentseu / Rihen Universe.
+  Source : https://github.com/Rihen-Universe/Nkentseu-Kits/releases/tag/r3d-v1.1.0
+- Jenga et NKCode (version 1.7.2 ou plus récente) : Nkentseu.
+
+## Aide d'un outil d'IA
+- Claude (Anthropic) : aide à la structure des documents du dépôt (DECISIONS.md,
+  EQUIPE.md, CREDITS.md, README.md), et à l'utilisation de Git. Le contenu a été relu
+  et adapté par l'équipe.
+
+## Modèles 3D, images, sons
+- [à compléter : chaque fichier importé avec sa source et sa licence]
+
+## Textes
+- Le sujet et le cadre du projet : plateforme Rihen, projet de décembre en VR.
+- Plans des modules (src/interface/PLAN.md, src/piece/PLAN.md) et journaux de la semaine 2 d'Iris et de Vanina : rédigés par Paolo avec l'aide de Claude (Anthropic), puis transmis aux deux membres qui les relisent et s'en servent.
+>>>>>>> paolo

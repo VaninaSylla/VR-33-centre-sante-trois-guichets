@@ -16,6 +16,7 @@ et simple à comprendre, car elle passe par trois guichets dans l'ordre.
 
 **Choix** : téléportation (à confirmer avec l'équipe).
 
+<<<<<<< HEAD
 **Raison** : le confort compte autant que la vitesse, et la personne servie est novice.
 
 ## Décision 2 : présentation du panneau d'interface (semaine 2)
@@ -39,3 +40,6 @@ rester lisible et ne pas encombrer la pièce.
 
 **Raison** : une seule consigne visible à la fois, moins d'encombrement, cohérent
 avec un parcours linéaire accueil -> caisse -> consultation.
+=======
+**Raison** : le confort compte autant que la vitesse, et la personne servie est novice.
+>>>>>>> paolo
