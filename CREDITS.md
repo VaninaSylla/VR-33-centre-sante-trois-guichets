@@ -17,3 +17,4 @@ Tout ce que l'équipe n'a pas fait elle-même, avec sa source.
 
 ## Textes
 - Le sujet et le cadre du projet : plateforme Rihen, projet de décembre en VR.
+- Plans des modules (src/interface/PLAN.md, src/piece/PLAN.md) et journaux de la semaine 2 d'Iris et de Vanina : rédigés par Paolo avec l'aide de Claude (Anthropic), puis transmis aux deux membres qui les relisent et s'en servent.
