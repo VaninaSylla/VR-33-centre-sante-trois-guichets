@@ -4,20 +4,20 @@
 
 **Problème** : la personne servie vient pour la première fois dans un centre de santé
 et n'a jamais mis de casque. Le déplacement doit être confortable (pas de nausée)
-et simple à comprendre, car elle passe par trois guichets dans l'ordre.
+et simple, car elle passe par trois guichets dans l'ordre.
 
-**Option A : téléportation** (on pointe un endroit, on s'y retrouve)
-- Avantages : peu de risque de nausée, facile à apprendre.
-- Inconvénients : moins naturel, la personne peut perdre ses repères.
-
-**Option B : déplacement continu au stick**
+**Option A : déplacement continu au stick**
 - Avantages : plus fluide et naturel.
 - Inconvénients : risque de mal des transports pour un débutant.
 
-**Choix** : téléportation (à confirmer avec l'équipe).
+**Option B : téléportation entre des stations (le départ, puis devant chaque guichet)**
+- Avantages : peu de risque de nausée, facile à apprendre.
+- Inconvénients : moins libre, la personne peut perdre ses repères.
 
-<<<<<<< HEAD
-**Raison** : le confort compte autant que la vitesse, et la personne servie est novice.
+**Choix** : option B, touche T (une station à la fois).
+
+**Raison** : le confort compte autant que la vitesse, et l'ordre des stations suit
+celui des guichets.
 
 ## Décision 2 : présentation du panneau d'interface (semaine 2)
 
@@ -40,9 +40,6 @@ rester lisible et ne pas encombrer la pièce.
 
 **Raison** : une seule consigne visible à la fois, moins d'encombrement, cohérent
 avec un parcours linéaire accueil -> caisse -> consultation.
-=======
-**Raison** : le confort compte autant que la vitesse, et la personne servie est novice.
->>>>>>> paolo
 
 ## Décision 3 : format du fichier de l'ordre des guichets (semaine 2)
 
@@ -57,18 +54,3 @@ Facile à écrire et à relire, sans bibliothèque. Peu extensible.
 **Choix** : option A (à confirmer avec l'équipe).
 
 **Raison** : pour trois guichets, un texte suffit ; le renvoi se calcule à partir de l'ordre.
-
-## Décision 4 : mode de déplacement, téléportation par stations (semaine 2)
-
-**Problème** : la personne servie n'a jamais mis de casque : le déplacement doit être confortable
-et simple, et la tâche passe par trois guichets dans l'ordre.
-
-**Option A** : déplacement continu (on avance en continu). Fluide, mais risque de nausée pour un débutant.
-
-**Option B** : téléportation entre des stations (le départ, puis devant chaque guichet). Peu de risque
-de nausée, facile à apprendre, mais moins libre.
-
-**Choix** : option B, touche T (une station à la fois).
-
-**Raison** : le confort compte autant que la vitesse ; l'ordre des stations suit celui des guichets.
-
