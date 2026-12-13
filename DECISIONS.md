@@ -1,4 +1,4 @@
-# DECISIONS
+﻿# DECISIONS
 
 ## Décision 1 : mode de déplacement (semaine 2)
 
@@ -44,7 +44,7 @@ avec un parcours linéaire accueil -> caisse -> consultation.
 **Raison** : le confort compte autant que la vitesse, et la personne servie est novice.
 >>>>>>> paolo
 
-## Décision 2 : format du fichier de l'ordre des guichets (semaine 2)
+## Décision 3 : format du fichier de l'ordre des guichets (semaine 2)
 
 **Problème** : l'ordre des guichets doit être lu dans un fichier et non écrit dans le code,
 et un guichet doit renvoyer vers le bon en cas d'erreur.
@@ -58,21 +58,7 @@ Facile à écrire et à relire, sans bibliothèque. Peu extensible.
 
 **Raison** : pour trois guichets, un texte suffit ; le renvoi se calcule à partir de l'ordre.
 
-## Décision 2 : format du fichier de l'ordre des guichets (semaine 2)
-
-**Problème** : l'ordre des guichets doit être lu dans un fichier et non écrit dans le code,
-et un guichet doit renvoyer vers le bon en cas d'erreur.
-
-**Option A** : un fichier texte simple, une ligne par guichet (numéro;nom).
-Facile à écrire et à relire, sans bibliothèque. Peu extensible.
-
-**Option B** : un fichier JSON. Extensible (positions, sons) mais plus lourd à lire.
-
-**Choix** : option A (à confirmer avec l'équipe).
-
-**Raison** : pour trois guichets, un texte suffit ; le renvoi se calcule à partir de l'ordre.
-
-## Décision 3 : mode de déplacement, téléportation par stations (semaine 2)
+## Décision 4 : mode de déplacement, téléportation par stations (semaine 2)
 
 **Problème** : la personne servie n'a jamais mis de casque : le déplacement doit être confortable
 et simple, et la tâche passe par trois guichets dans l'ordre.
@@ -86,16 +72,3 @@ de nausée, facile à apprendre, mais moins libre.
 
 **Raison** : le confort compte autant que la vitesse ; l'ordre des stations suit celui des guichets.
 
-## Décision 3 : mode de déplacement, téléportation par stations (semaine 2)
-
-**Problème** : la personne servie n'a jamais mis de casque : le déplacement doit être confortable
-et simple, et la tâche passe par trois guichets dans l'ordre.
-
-**Option A** : déplacement continu. Fluide, mais risque de nausée pour un débutant.
-
-**Option B** : téléportation entre des stations (le départ, puis devant chaque guichet). Peu de risque
-de nausée, facile à apprendre, mais moins libre.
-
-**Choix** : option B, touche T (une station à la fois).
-
-**Raison** : le confort compte autant que la vitesse ; l'ordre des stations suit celui des guichets.

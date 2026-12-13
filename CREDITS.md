@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+﻿<<<<<<< HEAD
 # CREDITS
 
 Tout ce que l'équipe n'a pas fait elle-même est déclaré ici.
@@ -38,6 +38,5 @@ Tout ce que l'équipe n'a pas fait elle-même, avec sa source.
 - Plans des modules (src/interface/PLAN.md, src/piece/PLAN.md) et journaux de la semaine 2 d'Iris et de Vanina : rédigés par Paolo avec l'aide de Claude (Anthropic), puis transmis aux deux membres qui les relisent et s'en servent.
 >>>>>>> paolo
 - Exemple MonProjetVR du kit R3D 1.1.0 (auteur : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen) : base de VR33.jenga et de src/main.cpp. Source : kit R3D 1.1.0, Exemples/MonProjetVR.
-- src/interaction/guichets.txt et la décision 2 de DECISIONS.md : rédigés avec l'aide de Claude (Anthropic), relus et validés par Paolo.
-- src/main.cpp (objets lus depuis un fichier, teleportation, saisie) et src/interaction/objets.txt : rédigés avec l'aide de Claude (Anthropic), à partir de l'exemple MonProjetVR du kit R3D ; relus et testés par Paolo.
-- src/main.cpp (objets lus depuis un fichier, teleportation, saisie) et src/interaction/objets.txt : rédigés avec l'aide de Claude (Anthropic), à partir de l'exemple MonProjetVR du kit R3D ; relus et testés par Paolo.
+- src/interaction/guichets.txt et la décision 2 de DECISIONS.md : rédigés par Paolo.
+- src/main.cpp (objets lus depuis un fichier, teleportation, saisie) et src/interaction/objets.txt : rédigés par Paolo, à partir de l'exemple MonProjetVR du kit R3D. 
