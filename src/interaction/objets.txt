@@ -1,4 +1,4 @@
-﻿# Objets de la piece : nom;type;x;y;z;largeur;hauteur;profondeur (en metres)
+# Objets de la piece : nom;type;x;y;z;largeur;hauteur;profondeur (en metres)
 # type : guichet ou banc ; y = hauteur du bas (0 = pose au sol)
 # L'ordre des guichets ci-dessous est l'ordre des stations de teleportation.
 # VALEURS PROVISOIRES : a remplacer par les cotes mesurees (docs/PIECE.md).
