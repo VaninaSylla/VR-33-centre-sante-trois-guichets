@@ -43,3 +43,31 @@ avec un parcours linéaire accueil -> caisse -> consultation.
 =======
 **Raison** : le confort compte autant que la vitesse, et la personne servie est novice.
 >>>>>>> paolo
+
+## Décision 2 : format du fichier de l'ordre des guichets (semaine 2)
+
+**Problème** : l'ordre des guichets doit être lu dans un fichier et non écrit dans le code,
+et un guichet doit renvoyer vers le bon en cas d'erreur.
+
+**Option A** : un fichier texte simple, une ligne par guichet (numéro;nom).
+Facile à écrire et à relire, sans bibliothèque. Peu extensible.
+
+**Option B** : un fichier JSON. Extensible (positions, sons) mais plus lourd à lire.
+
+**Choix** : option A (à confirmer avec l'équipe).
+
+**Raison** : pour trois guichets, un texte suffit ; le renvoi se calcule à partir de l'ordre.
+
+## Décision 2 : format du fichier de l'ordre des guichets (semaine 2)
+
+**Problème** : l'ordre des guichets doit être lu dans un fichier et non écrit dans le code,
+et un guichet doit renvoyer vers le bon en cas d'erreur.
+
+**Option A** : un fichier texte simple, une ligne par guichet (numéro;nom).
+Facile à écrire et à relire, sans bibliothèque. Peu extensible.
+
+**Option B** : un fichier JSON. Extensible (positions, sons) mais plus lourd à lire.
+
+**Choix** : option A (à confirmer avec l'équipe).
+
+**Raison** : pour trois guichets, un texte suffit ; le renvoi se calcule à partir de l'ordre.
