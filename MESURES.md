@@ -31,3 +31,13 @@ mesuré dès l'installation (aucun chiffre n'est inventé).
 - Limite : la synchronisation verticale est activée (vsync), donc ce chiffre reflète sans doute le rythme
   de l'écran et non le coût réel du dessin. Le vrai temps d'image sera mesuré dans le code.
 - Constat : le simulateur localise les vues à chaque image (« vues localisees » = nombre d'images).
+
+## Essais de l'écart entre les yeux et cadence (Paolo, 16/12/2026)
+- Machine : i5-11400H, RTX 3050 Laptop retenue par Vulkan, 16 Go (voir plus haut). Simulateur NKXR, fenêtre 960x480.
+- Méthode : deux lancements avec NK_XR_SIM_IPD (variable d'environnement du simulateur) ; j'ai divisé le nombre d'images
+  affiché à la fin par la durée entre la première image et la dernière ligne du journal.
+- NK_XR_SIM_IPD = 0,050 : 39507 images en 274,7 s, soit 143,8 images/s (environ 6,95 ms par image).
+- NK_XR_SIM_IPD = 0,075 : 6064 images en 42,5 s, soit 142,8 images/s (environ 7,00 ms par image).
+- Constat : la cadence est la même à moins de 1 % près. Elle reste proche de 143 images/s : le vsync cale sans doute la
+  boucle sur l'écran, ce n'est donc pas le coût réel du dessin.
+- Limite : les deux captures n'ont pas la même orientation de tête (souris), je n'en tire pas l'effet de l'écart des yeux.
