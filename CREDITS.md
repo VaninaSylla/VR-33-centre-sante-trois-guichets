@@ -26,3 +26,4 @@ Tout ce que l'équipe n'a pas fait elle-même, avec sa source.
   du kit R3D.
 - src/interface/interface.cpp et interface.h (texte du panneau, position du son,
   chrono par étape) : rédigés par Vanina.
+

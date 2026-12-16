@@ -1,4 +1,4 @@
-﻿# Ordre des guichets : une ligne par guichet, "numéro d'ordre;nom".
+# Ordre des guichets : une ligne par guichet, "numéro d'ordre;nom".
 # Règle de renvoi : si la personne se présente à un autre guichet que le suivant
 # dans cet ordre, ce guichet l'envoie vers le suivant.
 1;accueil

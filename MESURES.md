@@ -41,3 +41,15 @@ mesuré dès l'installation (aucun chiffre n'est inventé).
 - Constat : la cadence est la même à moins de 1 % près. Elle reste proche de 143 images/s : le vsync cale sans doute la
   boucle sur l'écran, ce n'est donc pas le coût réel du dessin.
 - Limite : les deux captures n'ont pas la même orientation de tête (souris), je n'en tire pas l'effet de l'écart des yeux.
+
+## Essai du parcours et de la cadence (Paolo, 16/12/2026, 21:15)
+- Même machine, simulateur NKXR, fenêtre 960x480.
+- 25423 images : 6,944 ms en moyenne (max 17,264), soit 144,0 images/s ; WaitFrame 0,007 ms ; préparation du dessin 0,094 ms (max 0,625).
+- Étape 1/3 (accueil) terminée en 13,24 s, ticket 17.
+- Disparité de « guichet accueil » : 30,7 px à 68 mm, 32,9 px à 73 mm, 35,2 px à 78 mm.
+
+## Parcours complet (Paolo, 16/12/2026, 21:26)
+- Ticket 17, étapes accueil, caisse, consultation : 3/3, 0 erreur.
+- Durées : 0,60 s, 0,50 s, 0,50 s ; total 1,60 s. Test de fonctionnement (appuis rapides), pas un temps d'usager.
+- Sans ticket, les guichets refusent et renvoient au départ.
+- 1858 images : 6,942 ms en moyenne (max 10,690), 144,0 images/s.
