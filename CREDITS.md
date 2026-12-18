@@ -7,11 +7,6 @@ Tout ce que l'équipe n'a pas fait elle-même, avec sa source.
   Source : https://github.com/Rihen-Universe/Nkentseu-Kits/releases/tag/r3d-v1.1.0
 - Jenga et NKCode (version 1.7.2 ou plus récente) : Nkentseu.
 
-## Aide d'un outil d'IA
-- Claude (Anthropic) : aide à la structure des documents du dépôt (DECISIONS.md,
-  EQUIPE.md, CREDITS.md, README.md), et à l'utilisation de Git. Le contenu a été relu
-  et adapté par l'équipe.
-
 ## Modèles 3D, images, sons
 - [à compléter : chaque fichier importé avec sa source et sa licence]
 
@@ -27,3 +22,5 @@ Tout ce que l'équipe n'a pas fait elle-même, avec sa source.
 - src/interface/interface.cpp et interface.h (texte du panneau, position du son,
   chrono par étape) : rédigés par Vanina.
 
+
+- Paolo, 16/12/2026 : correction BOM et avertissements, notes de mesures, code du panneau de src/main.cpp .

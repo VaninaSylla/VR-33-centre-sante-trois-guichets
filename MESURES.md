@@ -53,3 +53,9 @@ mesuré dès l'installation (aucun chiffre n'est inventé).
 - Durées : 0,60 s, 0,50 s, 0,50 s ; total 1,60 s. Test de fonctionnement (appuis rapides), pas un temps d'usager.
 - Sans ticket, les guichets refusent et renvoient au départ.
 - 1858 images : 6,942 ms en moyenne (max 10,690), 144,0 images/s.
+
+## Panneau lisible (Paolo, 16/12/2026, 22:07)
+- Panneau à trois lignes, lisible dans les deux yeux (simulateur, fenêtre 960x480). Position et taille provisoires.
+- 4741 images avec le panneau : 6,942 ms en moyenne (max 11,641), soit 144,0 images/s.
+- Préparation du dessin : 0,095 ms (max 0,560).
+- Parcours : 3/3, 2 erreurs de guichet, 23,66 s (essai de fonctionnement).

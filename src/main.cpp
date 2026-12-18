@@ -1,4 +1,4 @@
-// BASE : exemple MonProjetVR du kit R3D 1.1.0 (AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen).
+﻿// BASE : exemple MonProjetVR du kit R3D 1.1.0 (AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen).
 // MODIFICATIONS (Paolo ; rédigées avec l'aide de Claude, déclaré dans CREDITS.md) :
 //   jalon 2 : cinq objets lus depuis un fichier texte, téléportation entre les guichets, saisie / pose.
 //   jalon 3 : - TEMPS D'IMAGE mesuré (total, attente WaitFrame, préparation du dessin) avec NkChrono ;
@@ -30,6 +30,7 @@
 #include "NKRHI/Core/NkDeviceFactory.h"
 #include "NKRenderer/NkRenderer.h"
 #include "NKRenderer/Tools/Render2D/NkRender2D.h"
+#include "NKRenderer/Tools/Text/NkTextRenderer.h"
 
 #include "NKXR/NKXR.h"
 
@@ -466,6 +467,38 @@ namespace {
                 return false;
         }
 
+        // ---------------------------------------------------------------------
+        // Le panneau : fixe dans l'espace, au-dessus du guichet de la station. Ses coins sont projetes
+        // dans chaque oeil, donc il a sa propre disparite. Position et taille PROVISOIRES.
+        // ---------------------------------------------------------------------
+        void AjouterNombre(char *dest, int32 max, int32 n) {
+                char chiffres[12];
+                int32 i = 11;
+                chiffres[i] = '\0';
+                do { chiffres[--i] = (char)('0' + n % 10); n /= 10; } while (n > 0 && i > 0);
+                Ajouter(dest, max, chiffres + i);
+        }
+
+        void DessinerPanneau(NkRender2D *r2d, NkTextRenderer *texte, NkFontHandle police, const nkxr::NkXrView &vue,
+                                             const NkVec3f &deca, const Panneau &p, const char *const *lignes) {
+                const NkVec3f hautGauche = { deca.x - 1.0f, 2.35f, deca.z - 2.0f };
+                const NkVec3f basDroit = { deca.x + 1.0f, 1.65f, deca.z - 2.0f };
+                const NkVec3f a = VersOeil(vue, deca, hautGauche), b = VersOeil(vue, deca, basDroit);
+                if (a.z > -kProche || b.z > -kProche) return;
+                const NkVec2f pa = Projeter(vue, p, a), pb = Projeter(vue, p, b);
+                const float32 l = pb.x - pa.x, h = pb.y - pa.y;
+                // Hors de la moitie de cet oeil : on ne dessine pas (pour ne pas deborder sur l'autre).
+                if (l <= 0.f || h <= 0.f || pa.x < p.x || pb.x > p.x + p.l || pa.y < p.y || pb.y > p.y + p.h) return;
+                r2d->FillRect({ pa.x, pa.y, l, h }, { 0.02f, 0.02f, 0.04f, 1.f });
+                r2d->DrawRect({ pa.x, pa.y, l, h }, { 1.f, 1.f, 1.f, 1.f }, 2.f);
+                for (int32 i = 0; i < 3; ++i) {
+                        float32 taille = h / 4.f;
+                        const float32 largeur = texte->CalcTextWidth(lignes[i], police, taille);
+                        if (largeur > l * 0.92f) taille *= l * 0.92f / largeur;
+                        texte->DrawText({ pa.x + l * 0.04f, pa.y + h * (0.28f + 0.30f * (float32)i) }, lignes[i], police, taille);
+                }
+        }
+
         uint64 LireImages(const NkEntryState &state) {
                 for (usize i = 0; i + 1 < state.args.Size(); ++i) {
                         uint64 n = 0;
@@ -605,6 +638,9 @@ int nkmain(const NkEntryState &state) {
                                                                                                           { demi, 0.f, demi, (float32)devInit.height } };
         nkxr::NkXrView vues[nkxr::NK_XR_EYE_COUNT];
         uint64 image = 0, vuesLocalisees = 0;
+        NkTextRenderer *texte = rEcran->GetTextRenderer();
+        NkFontHandle police;
+        if (texte != nullptr) police = texte->GetDefaultFont();
         bool tourne = true;
         while (tourne && fenetre.IsOpen()) {
                 // Temps écoulé depuis le début de l'image précédente = temps d'image (attente de l'écran comprise).
@@ -749,6 +785,34 @@ int nkmain(const NkEntryState &state) {
                         cible = ObjetVise(vues[0], decalage, objets, nbObjets, d);
                 }
 
+                // Les trois lignes du panneau : etat du parcours, ticket, temps.
+                char etat[64], detail[64];
+                etat[0] = '\0';
+                detail[0] = '\0';
+                if (ticket == 0) {
+                        Ajouter(etat, 64, "Prenez un ticket au depart (E)");
+                        Ajouter(detail, 64, "En attente");
+                } else {
+                        Ajouter(detail, 64, "Ticket ");
+                        AjouterNombre(detail, 64, ticket);
+                        if (etape < nbEtapes) {
+                                Ajouter(etat, 64, "Etape ");
+                                AjouterNombre(etat, 64, etape + 1);
+                                Ajouter(etat, 64, "/");
+                                AjouterNombre(etat, 64, nbEtapes);
+                                Ajouter(etat, 64, " : ");
+                                Ajouter(etat, 64, noms[etape]);
+                                Ajouter(detail, 64, "  -  temps ");
+                                AjouterNombre(detail, 64, (int32)chronoParcours.Elapsed().seconds);
+                                Ajouter(detail, 64, " s");
+                        } else {
+                                Ajouter(etat, 64, "Parcours termine");
+                                Ajouter(detail, 64, "  -  erreurs ");
+                                AjouterNombre(detail, 64, erreurs);
+                        }
+                }
+                const char *lignes[3] = { "CENTRE DE SANTE", etat, detail };
+
                 (void)chronoDessin.Reset();
                 if (rEcran->BeginFrame()) {
                         if (auto *r2d = rEcran->GetRender2D()) {
@@ -756,6 +820,8 @@ int nkmain(const NkEntryState &state) {
                                         if (vuesOk)
                                                 DessinerOeil(r2d, vues[oeil], decalage, panneaux[oeil], objets, nbObjets, cible, tenu,
                                                                          ticketEnMain ? &objetTicket : nullptr, etape, nbEtapes);
+                                        if (vuesOk && texte != nullptr)
+                                                DessinerPanneau(r2d, texte, police, vues[oeil], decalage, panneaux[oeil], lignes);
                                         else
                                                 r2d->FillRect({ panneaux[oeil].x, panneaux[oeil].y, panneaux[oeil].l, panneaux[oeil].h },
                                                                           { 0.2f, 0.05f, 0.05f, 1.f });
