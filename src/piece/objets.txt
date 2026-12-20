@@ -1,0 +1,111 @@
+De ce que nous avons pu observer a l'interieur du centre de santé la solidarité du village de nsazomo 
+il y a un couloir qui separe la partie administrative du centre et les chambres des patients 
+pour le moment nous n'avons pas recu les autorisations pour effectuer des mesures . 
+cependant nous avons pu identifier certains objets notamment les lits, les chaises ,tables, perfusions , poubelles
+nous ignorons encore les mesures de ces objets pour l'instant.
+19/12/2026
+ DIMENSIONS DU CENTRE DE SANTÉ ET DE SON MOBILIER
+
+
+par fautes d'autorisations nous allons utiliser des donnees fictives.
+Dans le cadre du projet VR-33, qui consiste à reconstruire en réalité virtuelle un centre de santé comprenant trois guichets, il est nécessaire de définir les dimensions des différents éléments constituant l'environnement.
+La précision des dimensions joue un rôle important dans la représentation réaliste de l'espace. Elle permet notamment de respecter les proportions entre les objets, de faciliter les déplacements de l'utilisateur dans l'environnement virtuel et de garantir une expérience immersive cohérente.
+Ce document présente une première proposition de dimensions pour la pièce principale, les guichets, le mobilier de la salle d'attente, les équipements de consultation et les différents accessoires présents dans un centre de santé.
+
+ Dimensions générales de la pièce
+
+La pièce principale est envisagée comme un espace rectangulaire permettant d'accueillir les visiteurs, d'organiser les trois guichets et de faciliter la circulation entre les différentes zones.
+
+Les dimensions générales proposées sont les suivantes :
+
+- Longueur : 12 m.
+- Largeur : 8 m.
+- Hauteur sous plafond : 3 m.
+- Épaisseur des murs : 0,15 m.
+- Hauteur des portes : 2,10 m.
+- Largeur des portes : 0,90 m.
+- Hauteur des fenêtres : 1,20 m.
+- Largeur des fenêtres : 1,50 m.
+
+Ces dimensions constituent la base de construction de l'environnement virtuel. L'aménagement intérieur devra tenir compte de l'espace nécessaire à la circulation des visiteurs et à l'accès aux différents guichets.
+ Dimensions des guichets et du mobilier d'accueil
+
+Les trois guichets représentent les principaux points de passage du scénario. Le visiteur doit successivement se présenter à l'accueil, à la caisse et au guichet de consultation.
+ les dimensions suivantes sont proposées :
+
+Guichet d'accueil :
+- Hauteur : 1,10 m.
+- Largeur : 1,80 m.
+- Profondeur : 0,70 m.
+
+Guichet de caisse 
+- Hauteur : 1,10 m.
+- Largeur : 1,50 m.
+- Profondeur : 0,70 m.
+
+Guichet de consultation :
+- Hauteur : 1,10 m.
+- Largeur : 1,60 m.
+- Profondeur : 0,70 m.
+
+Mobilier complémentaire :
+- Comptoir bas accessible : 0,80 m de hauteur, 0,90 m de largeur et 0,60 m de profondeur.
+- Chaise du personnel : 0,90 m de hauteur, 0,50 m de largeur et 0,50 m de profondeur.
+- Bureau du personnel : 0,75 m de hauteur, 1,20 m de largeur et 0,60 m de profondeur.
+
+ Dimensions du mobilier de la salle d'attente
+
+La salle d'attente doit permettre aux visiteurs de patienter confortablement avant d'être appelés aux différents guichets.
+
+Les éléments envisagés sont les suivants :
+
+- Banc de trois places : 0,85 m de hauteur, 1,80 m de largeur et 0,55 m de profondeur.
+- Chaise individuelle : 0,85 m de hauteur, 0,50 m de largeur et 0,50 m de profondeur.
+- Table basse : 0,45 m de hauteur, 0,80 m de largeur et 0,50 m de profondeur.
+- Poubelle : 0,60 m de hauteur, 0,30 m de largeur et 0,30 m de profondeur.
+- Distributeur de tickets : 1,30 m de hauteur, 0,35 m de largeur et 0,30 m de profondeur.
+- Tableau d'affichage : 1,20 m de largeur, 0,90 m de hauteur et 0,05 m d'épaisseur.
+
+La disposition de ces éléments devra laisser suffisamment d'espace pour permettre aux visiteurs de circuler librement et de rejoindre les guichets sans difficulté.
+
+ Dimensions des équipements de la salle de consultation
+
+La salle de consultation nécessite un mobilier adapté à l'activité médicale. Les dimensions proposées sont les suivantes :
+
+- Table d'examen : 0,80 m de hauteur, 0,70 m de largeur et 1,90 m de longueur.
+- Bureau médical : 0,75 m de hauteur, 1,40 m de largeur et 0,70 m de profondeur.
+- Chaise du médecin : 0,90 m de hauteur, 0,55 m de largeur et 0,55 m de profondeur.
+- Chaise du patient : 0,85 m de hauteur, 0,50 m de largeur et 0,50 m de profondeur.
+- Armoire médicale : 1,80 m de hauteur, 0,90 m de largeur et 0,45 m de profondeur.
+- Lavabo : 0,85 m de hauteur, 0,60 m de largeur et 0,50 m de profondeur.
+- Paravent médical : 1,80 m de hauteur, 1,50 m de largeur et 0,05 m d'épaisseur.
+
+Ces équipements permettront de donner à la salle de consultation une apparence proche de celle d'un véritable espace médical.
+
+ Dimensions des équipements complémentaires
+
+D'autres objets pourront être intégrés afin de rendre l'environnement plus réaliste :
+
+- Horloge murale : diamètre de 0,30 m.
+- Climatiseur mural : 0,80 m de largeur, 0,30 m de hauteur et 0,25 m de profondeur.
+- Écran d'affichage : 0,60 m de largeur, 0,40 m de hauteur et 0,05 m d'épaisseur.
+- Ordinateur de bureau : 0,50 m de largeur, 0,40 m de profondeur et 0,20 m de hauteur.
+- Clavier : 0,45 m de largeur, 0,15 m de profondeur et 0,03 m de hauteur.
+- Souris : 0,12 m de longueur, 0,07 m de largeur et 0,04 m de hauteur.
+- Néon plafonnier : 1,20 m de longueur, 0,10 m de largeur et 0,05 m de hauteur.
+
+ Conventions de modélisation
+
+Afin de garantir la cohérence entre les différents éléments de l'environnement virtuel, les conventions suivantes sont proposées :
+
+- L'unité de mesure utilisée est le mètre.
+- La modélisation est effectuée à l'échelle réelle (1:1).
+- L'axe X représente la largeur de la pièce.
+- L'axe Y représente la profondeur de la pièce.
+- L'axe Z représente la hauteur.
+- Le niveau du sol correspond à la coordonnée Z = 0.
+- Les objets destinés à être posés au sol doivent respecter le niveau de celui-ci.
+- Les équipements muraux et plafonniers doivent être positionnés en fonction de leur hauteur respective.
+
+Ces conventions permettront de faciliter le travail de modélisation et d'assurer une meilleure compatibilité entre les différents modules développés par les membres de l'équipe.
+
