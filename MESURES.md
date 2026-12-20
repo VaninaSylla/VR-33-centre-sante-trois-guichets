@@ -13,7 +13,7 @@ Ce chiffre n'est pas encore une mesure d'usager : l'étude IA-5089 avec cinq per
 Aucun casque VR n'est à notre disposition pour l'instant : les passages se feront d'abord en NKXR Simulator, avec le confort noté comme celui de l'écran.
 
 ## Cadence : prédiction de pose active / inactive
-[à mesurer plus tard]
+Essai du 20/12/2026 : voir la section « Prédiction de pose » plus bas.
 
 ## Coût de la stéréo, avant / après optimisation (S4)
 [à mesurer plus tard]
@@ -77,3 +77,10 @@ Aucun casque VR n'est à notre disposition pour l'instant : les passages se fero
 - Limite matérielle : aucun casque VR n'est disponible dans l'équipe pour l'instant. Les cinq passages prévus se feront en NKXR Simulator (souris = tête, ZQSD = déplacement en mode B) ; une séance avec `NK_XR_BACKEND=openxr` sera ajoutée séparément dès qu'un casque sera disponible.
 
 - Précision (Paolo, 20/12/2026) : les mesures de son ci-dessus viennent de la version de src/main.cpp du commit 9feac6f (branche paolo : HRTF synthétique, positions lues dans objets.txt). Depuis la fusion du 20/12/2026, src/main.cpp de la branche commune utilise le son du module interface (Vanina) ; le son est à re-mesurer avec cette version.
+
+## Prédiction de pose (Paolo, 20/12/2026, 17:59-18:00)
+- Machine : i5-11400H, RTX 3050 Laptop (Vulkan), simulateur NKXR, fenêtre 960x480, vsync. Méthode : VR33.exe --pose --images 3600, puis VR33.exe --sans-prediction --images 3600 ; NkChrono après 60 images d'échauffement.
+- Prédiction active (pose demandée à predictedDisplayTime) : 3540 images, 6,942 ms par image (max 10,794), 144,0 images/s ; LocateViews 0,0026 ms (max 0,0449) ; écart pose prédite / non prédite : 0,0000 deg et 0,000 mm. Écart nul : la tête simulée n'a pas bougé pendant cet essai (déduction), cet essai ne compare donc rien.
+- Prédiction inactive (pose demandée une période d'affichage plus tôt, supposée proche de « maintenant ») : 3540 images, 6,950 ms par image (max 38,135), 143,9 images/s ; LocateViews 0,0027 ms (max 0,3871) ; écart pose prédite / non prédite : 0,1573 deg en moyenne (max 5,9369), 0,029 mm en moyenne (max 3,259).
+- Ce que cela montre : quand la tête bouge, la pose prédite et la pose non prédite diffèrent de 0,16 deg en moyenne ; l'appel à LocateViews coûte environ 0,003 ms, négligeable devant 6,94 ms ; la cadence est la même (144,0 et 143,9 images/s).
+- Limites : les mouvements de souris ne sont pas les mêmes dans les deux essais (le premier sans mouvement de tête) ; le pic de 38,135 ms de l'essai inactif n'est pas expliqué et n'est pas attribué à la prédiction ; l'instant « non prédit » est une supposition ; angle calculé par l'approximation des petits angles ; aucun casque, confort non évalué. À refaire avec un mouvement de souris comparable dans les deux essais.

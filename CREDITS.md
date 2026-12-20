@@ -28,3 +28,5 @@ Tout ce que l'équipe n'a pas fait elle-même, avec sa source.
 - Claude (Anthropic), 18/12/2026 : code du son placé (appel du numéro) dans src/main.cpp, d'après les en-têtes NKAudio du kit (Paolo).
 
 - Claude (Anthropic), 18/12/2026 : code du son placé (appel du numéro) dans src/main.cpp, d'après les en-têtes NKAudio du kit (Paolo).
+
+- Claude (Anthropic), 20/12/2026 : code de la comparaison de prédiction de pose (options --pose et --sans-prediction) dans src/main.cpp (Paolo).

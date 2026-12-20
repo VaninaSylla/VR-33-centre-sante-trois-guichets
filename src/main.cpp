@@ -11,6 +11,7 @@
 //           I / K = écarter / rapprocher les yeux de 5 mm ; M = basculer mode A / mode B.
 // Le simulateur : souris = tête ; en mode B, ZQSD ou le stick XR déplace en continu.
 //
+// Pose : --pose (compare la pose predite et non predite) ; --sans-prediction (utilise la pose non predite).
 // Arguments (facultatifs) : --images N ; --mesure (vsync off, 600 images min., NkChrono) ;
 //                           --objets CHEMIN ; --guichets CHEMIN.
 // Variables : NK_XR_SIM_POSE="lacet,tangage,x,y,z" fige la tête ; NK_XR_SIM_IPD=<m> ; NK_XR_SIM_HZ ;
@@ -490,6 +491,20 @@ namespace {
                 return 0;
         }
 
+        bool OptionPresente(const NkEntryState &state, const char *nom) {
+                for (usize i = 0; i < state.args.Size(); ++i) {
+                        if (state.args[i] == nom) return true;
+                }
+                return false;
+        }
+
+        // Ecart entre deux orientations (quaternions unitaires), en degres : la rotation relative d = b * conjugue(a)
+        // a pour partie vectorielle sin(angle / 2) ; pour un petit angle, angle = 2 * sin(angle / 2).
+        float32 EcartAngleDegres(const NkQuatf &a, const NkQuatf &b) {
+                const NkQuatf d = b * a.Conjugate();
+                return 2.f * Racine(d.x * d.x + d.y * d.y + d.z * d.z) * 57.29578f;
+        }
+
         bool EstModeMesure(const NkEntryState &state) {
                 for (usize i = 0; i < state.args.Size(); ++i) {
                         if (state.args[i] == "--mesure") return true;
@@ -501,6 +516,8 @@ namespace {
 
 int nkmain(const NkEntryState &state) {
         const bool modeMesure = EstModeMesure(state);
+        const bool sansPrediction = OptionPresente(state, "--sans-prediction");
+        const bool mesurePose = sansPrediction || OptionPresente(state, "--pose");
         uint64 imagesMax = LireImages(state);
         if (modeMesure && imagesMax < 600) imagesMax = 600;
 
@@ -628,6 +645,8 @@ int nkmain(const NkEntryState &state) {
         constexpr uint64 kEchauffement = 60;   // les premières images (démarrage) ne comptent pas
         NkChrono chronoImage, chronoAttente, chronoDessin;
         Mesure mesureImage, mesureAttente, mesureDessin;
+        NkChrono chronoLocalise;
+        Mesure mesureLocalise, ecartAngle, ecartPosition;   // LocateViews (ms) ; ecart pose predite / non predite (deg, mm)
 
         float32 ecartVoulu = 0.f;         // écart des yeux voulu, en mètres (0 = pas encore connu)
         bool ecartChange = false;
@@ -773,7 +792,23 @@ int nkmain(const NkEntryState &state) {
                 if (xrImage) {
                         session->BeginFrame();
                         const nkxr::NkXrSpace scene(nkxr::NkXrSpaceType::NK_XR_SPACE_STAGE);
-                        vuesOk = session->LocateViews(scene, fs.predictedDisplayTime, vues);
+                        // Prediction ACTIVE : la pose est demandee a l'instant d'affichage predit.
+                        // INACTIVE (--sans-prediction) : une periode d'affichage plus tot, soit environ "maintenant" (supposition).
+                        const nkxr::NkXrTime tempsPredit = fs.predictedDisplayTime;
+                        const nkxr::NkXrTime tempsNonPredit = fs.predictedDisplayTime - fs.predictedDisplayPeriod;
+                        (void)chronoLocalise.Reset();
+                        vuesOk = session->LocateViews(scene, sansPrediction ? tempsNonPredit : tempsPredit, vues);
+                        if (image >= kEchauffement) mesureLocalise.Ajouter(chronoLocalise.Elapsed().milliseconds);
+                        if (vuesOk && mesurePose && image >= kEchauffement) {
+                                nkxr::NkXrView vuesAutre[nkxr::NK_XR_EYE_COUNT];
+                                if (session->LocateViews(scene, sansPrediction ? tempsPredit : tempsNonPredit, vuesAutre)) {
+                                        ecartAngle.Ajouter((float64)EcartAngleDegres(vues[0].orientation, vuesAutre[0].orientation));
+                                        const float32 dx = vues[0].position.x - vuesAutre[0].position.x;
+                                        const float32 dy = vues[0].position.y - vuesAutre[0].position.y;
+                                        const float32 dz = vues[0].position.z - vuesAutre[0].position.z;
+                                        ecartPosition.Ajouter((float64)(Racine(dx * dx + dy * dy + dz * dz) * 1000.f));
+                                }
+                        }
                         if (vuesOk) {
                                 ++vuesLocalisees;
                                 vuesPretes = true;
@@ -889,6 +924,14 @@ int nkmain(const NkEntryState &state) {
         }
 
         AfficherMesures("finale", mesureImage, mesureAttente, mesureDessin);
+        logger.Infof("[MonProjetVR] POSE : prediction %s ; LocateViews %.4f ms en moyenne (max %.4f) sur %llu appels\n",
+                                 sansPrediction ? "INACTIVE" : "ACTIVE", (double)mesureLocalise.Moyenne(), (double)mesureLocalise.maxi,
+                                 (unsigned long long)mesureLocalise.n);
+        if (mesurePose && ecartAngle.n > 0)
+                logger.Infof("[MonProjetVR] POSE : ecart pose predite / non predite : %.4f deg en moyenne (max %.4f) ; "
+                                         "%.3f mm en moyenne (max %.3f) sur %llu images\n",
+                                         (double)ecartAngle.Moyenne(), (double)ecartAngle.maxi, (double)ecartPosition.Moyenne(),
+                                         (double)ecartPosition.maxi, (unsigned long long)ecartAngle.n);
         logger.Infof("[MonProjetVR] %llu images, vues localisees : %llu\n", (unsigned long long)image,
                                  (unsigned long long)vuesLocalisees);
         nkxr::NkXrSession::Destroy(session);
