@@ -32,6 +32,8 @@
 #include "NKRenderer/Tools/Render2D/NkRender2D.h"
 #include "NKRenderer/Tools/Text/NkTextRenderer.h"
 
+#include "interface/interface.h"
+
 #include "NKXR/NKXR.h"
 
 using namespace nkentseu;
@@ -198,27 +200,7 @@ namespace {
         }
 
         int32 LireFichierObjets(const char *contenu, Objet *objets, int32 max) {
-                int32 nb = 0;
-                const char *s = contenu;
-                while (*s != '\0' && nb < max) {
-                        while (EstEspace(*s) || *s == '\n') ++s;
-                        if (*s == '\0') break;
-                        if (*s == '#') {
-                                while (*s != '\n' && *s != '\0') ++s;
-                                continue;
-                        }
-                        Objet o;
-                        o.guichet = false;
-                        o.nom[0] = '\0';
-                        o.centre = { 0.f, 0.f, 0.f };
-                        o.taille = { 1.f, 1.f, 1.f };
-                        if (LireLigne(s, o))
-                                objets[nb++] = o;
-                        else
-                                logger.Infof("[MonProjetVR] ligne d'objet ignoree (format incorrect)\n");
-                        while (*s != '\n' && *s != '\0') ++s;
-                }
-                return nb;
+                return chargerObjetsInterface(contenu, objets, max);
         }
 
         // L'ordre des guichets : une ligne "numero;nom" par guichet, dans l'ordre du parcours.
@@ -667,7 +649,14 @@ int nkmain(const NkEntryState &state) {
                                         tenu = -1;
                                 } else {
                                         float32 d = 2.f;
-                                        const int32 vise = ObjetVise(vues[0], decalage, objets, nbObjets, d);
+                                        const NkVec3f avantSaisie = vues[0].orientation * NkVec3f{ 0.f, 0.f, -1.f };
+                                        const Position3 oeilSaisie = {
+                                                vues[0].position.x + decalage.x,
+                                                vues[0].position.y + decalage.y,
+                                                vues[0].position.z + decalage.z
+                                        };
+                                        const Position3 regardSaisie = { avantSaisie.x, avantSaisie.y, avantSaisie.z };
+                                        const int32 vise = saisirObjetInterface(objets, nbObjets, oeilSaisie, regardSaisie, d);
                                         if (vise >= 0) {
                                                 tenu = vise;
                                                 distanceTenue = d < 1.5f ? 1.5f : d;
@@ -759,11 +748,13 @@ int nkmain(const NkEntryState &state) {
                 // L'objet tenu suit le regard, posé au sol, à la distance où on l'a saisi.
                 if (vuesOk && tenu >= 0) {
                         const NkVec3f avant = vues[0].orientation * NkVec3f{ 0.f, 0.f, -1.f };
-                        const float32 tx = (vues[0].position.x + vues[1].position.x) * 0.5f + decalage.x;
-                        const float32 tz = (vues[0].position.z + vues[1].position.z) * 0.5f + decalage.z;
-                        objets[tenu].centre.x = tx + avant.x * distanceTenue;
-                        objets[tenu].centre.z = tz + avant.z * distanceTenue;
-                        objets[tenu].centre.y = 0.f;
+                        const Position3 oeilTenue = {
+                                (vues[0].position.x + vues[1].position.x) * 0.5f + decalage.x,
+                                (vues[0].position.y + vues[1].position.y) * 0.5f + decalage.y,
+                                (vues[0].position.z + vues[1].position.z) * 0.5f + decalage.z
+                        };
+                        const Position3 regardTenue = { avant.x, avant.y, avant.z };
+                        deplacerObjetInterface(objets[tenu], oeilTenue, regardTenue, distanceTenue);
                 }
 
                 // Le ticket tenu en main : devant, un peu à droite et en dessous du regard.
