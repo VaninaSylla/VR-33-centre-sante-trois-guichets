@@ -62,11 +62,23 @@ Voir `MESURES.md` pour le détail machine/méthode/date.
   programme (`NkChrono` dans `src/main.cpp`).
 - Les deux captures IPD n'ont pas la même orientation de tête : on ne peut pas
   en conclure sur l'effet de l'écart des yeux.
-- Le kit R3D 1.1.0 n'est pas encore installé sur la machine de Vanina : son
-  temps d'image et sa participation à la passation restent à faire.
+- Le kit R3D 1.1.0 est installé chez Vanina (Jenga 2.12.1, NKCode 1.7.2/clang 18)
+  et le programme se construit et se lance dans le simulateur. Le temps d'image
+  réel a été mesuré le 20/12/2026 avec `VR33.exe --mesure --images 600` :
+  6,942 ms en moyenne, 144,1 images/s. La passation avec cinq personnes reste à faire.
+- Le mode B est maintenant dans le programme : touche `M`, action XR `MOVE` ou
+  ZQSD dans le simulateur ; il reste à le vérifier avec les participants.
+- Aucun casque VR n'est à notre disposition pour l'instant : les cinq passages
+  prévus se feront dans le NKXR Simulator (souris = tête, ZQSD = déplacement en
+  mode B). Le confort noté sera donc celui de l'écran, pas celui d'un casque ;
+  dès qu'un casque OpenXR sera disponible, refaire une séance avec
+  `NK_XR_BACKEND=openxr` et le signaler séparément dans `MESURES.md`.
 
 ## Ce qui reste à faire
-- Installer le kit et mesurer le temps d'image sur chaque machine.
-- Ajouter le son placé de l'appel du numéro au guichet concerné (module interface).
-- Passer l'étude avec les cinq personnes et écrire les résultats bruts dans
-  `MESURES.md`, puis rédiger `docs/ESSAI.md` pour la personne servie.
+- Refaire la mesure technique sur la machine de chaque membre avec la même
+  méthode (`--mesure`, sans vsync) et compléter la table de `MESURES.md`.
+- Passer l'étude avec les cinq personnes en simulateur, écrire les résultats
+  bruts dans `MESURES.md`, puis rédiger `docs/ESSAI.md` pour la personne servie.
+- Refaire la passation avec un casque OpenXR dès que l'équipe en aura un.
+- Le son placé de l'appel du numéro est déjà branché dans le module interface ;
+  noter son effet sur le confort pendant la passation.
