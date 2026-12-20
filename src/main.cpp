@@ -8,10 +8,11 @@
 //
 // Touches : T = station suivante (départ, puis chaque guichet) ; ESPACE = saisir / poser l'objet visé ;
 //           E = prendre le ticket (au départ) ou le présenter (à un guichet) ;
-//           I / K = écarter / rapprocher les yeux de 5 mm.
-// Le simulateur : souris = tête ; ZQSD ou WASD = déplacement.
+//           I / K = écarter / rapprocher les yeux de 5 mm ; M = basculer mode A / mode B.
+// Le simulateur : souris = tête ; en mode B, ZQSD ou le stick XR déplace en continu.
 //
-// Arguments (facultatifs) : --images N ; --objets CHEMIN ; --guichets CHEMIN.
+// Arguments (facultatifs) : --images N ; --mesure (vsync off, 600 images min., NkChrono) ;
+//                           --objets CHEMIN ; --guichets CHEMIN.
 // Variables : NK_XR_SIM_POSE="lacet,tangage,x,y,z" fige la tête ; NK_XR_SIM_IPD=<m> ; NK_XR_SIM_HZ ;
 //             NK_XR_SIM_LATENCY_MS ; NK_GFX_BACKEND ; NK_GPU.
 // =============================================================================
@@ -489,17 +490,26 @@ namespace {
                 return 0;
         }
 
+        bool EstModeMesure(const NkEntryState &state) {
+                for (usize i = 0; i < state.args.Size(); ++i) {
+                        if (state.args[i] == "--mesure") return true;
+                }
+                return false;
+        }
+
 } // namespace
 
 int nkmain(const NkEntryState &state) {
-        const uint64 imagesMax = LireImages(state);
+        const bool modeMesure = EstModeMesure(state);
+        uint64 imagesMax = LireImages(state);
+        if (modeMesure && imagesMax < 600) imagesMax = 600;
 
         NkWindowConfig cfg;
         cfg.title = "MonProjetVR (NKXR + NKRenderer)";
         cfg.width = 960;
         cfg.height = 480;
         cfg.centered = true;
-        cfg.vsync = true;
+        cfg.vsync = !modeMesure;
         NkWindow fenetre(cfg);
         if (!fenetre.IsValid()) {
                 logger.Errorf("[MonProjetVR] la fenetre n'a pas pu s'ouvrir\n");
@@ -515,6 +525,11 @@ int nkmain(const NkEntryState &state) {
                 logger.Errorf("[MonProjetVR] la session XR a ete refusee\n");
                 return 2;
         }
+
+        nkxr::NkXrActionSet actions;
+        const nkxr::NkXrActionHandle actionDeplacement = actions.CreateAction(
+                { "deplacement", nkxr::NkXrActionType::NK_XR_ACTION_VEC2, nkxr::NkXrActionUsage::NK_XR_USAGE_MOVE });
+        const bool actionsAttachees = session->AttachActionSet(actions);
 
         NkDeviceInitInfo devInit{};
         devInit.surface = fenetre.GetSurfaceDesc();
@@ -535,6 +550,10 @@ int nkmain(const NkEntryState &state) {
         }
         logger.Infof("[MonProjetVR] API graphique : %s ; systeme XR : %s\n", NkGraphicsApiName(devInit.api),
                                  session->GetSystemInfo().systemName);
+        if (modeMesure) {
+                logger.Infof("[MonProjetVR] MODE MESURE : vsync desactivee, %llu images, NkChrono actif\n",
+                                 (unsigned long long)imagesMax);
+        }
 
         // Les objets, lus depuis le fichier texte.
         Objet objets[kObjetsMax];
@@ -590,7 +609,7 @@ int nkmain(const NkEntryState &state) {
                         ++nbEtapes;
                 }
         }
-        logger.Infof("[MonProjetVR] parcours : %d etapes. Touches : T station suivante, E ticket, ESPACE saisir/poser, I/K ecart des yeux\n",
+        logger.Infof("[MonProjetVR] parcours : %d etapes. Touches : T station suivante, E ticket, ESPACE saisir/poser, I/K ecart des yeux, M mode A/B\n",
                                  (int)nbEtapes);
 
         int32 tenu = -1;                  // l'objet tenu en main (-1 : aucun)
@@ -615,6 +634,7 @@ int nkmain(const NkEntryState &state) {
 
         uint64 derniereTouche = 0;        // anti-rebond : on ignore une touche répétée pendant 12 images
         bool vuesPretes = false;
+        bool modeContinu = false;         // A = téléportation par T ; B = déplacement continu
 
         const float32 demi = (float32)devInit.width * 0.5f;
         const Panneau panneaux[nkxr::NK_XR_EYE_COUNT] = { { 0.f, 0.f, demi, (float32)devInit.height },
@@ -638,10 +658,17 @@ int nkmain(const NkEntryState &state) {
                         if (touche == nullptr || image < derniereTouche + 12) continue;
                         const NkKey cle = touche->GetKey();
 
-                        if (cle == kToucheTeleport) {
+                        if (cle == NkKey::NK_M) {
+                                derniereTouche = image;
+                                modeContinu = !modeContinu;
+                                logger.Infof("[MonProjetVR] mode %s : %s\n", modeContinu ? "B" : "A",
+                                                 modeContinu ? "deplacement continu au stick / ZQSD"
+                                                             : "teleportation par T");
+                        } else if (cle == kToucheTeleport) {
                                 derniereTouche = image;
                                 station = (station + 1) % nbStations;
                                 decalage = stations[station];
+                                PositionnerEcoute({ decalage.x, decalage.y, decalage.z });
                                 logger.Infof("[MonProjetVR] teleportation : station %d sur %d\n", (int)(station + 1), (int)nbStations);
                         } else if (cle == kToucheSaisir && vuesPretes) {
                                 derniereTouche = image;
@@ -713,6 +740,28 @@ int nkmain(const NkEntryState &state) {
                         if (xe.type == nkxr::NkXrEventType::NK_XR_EVENT_STATE_CHANGED &&
                                 xe.state == nkxr::NkXrSessionState::NK_XR_STATE_READY)
                                 session->Begin();
+                }
+                if (actionsAttachees) (void)session->SyncActions();
+                if (modeContinu && vuesPretes && msImage > 0.0) {
+                        float32 avance = 0.f, droiteAxe = 0.f;
+                        nkxr::NkXrActionStateVec2 etatDeplacement;
+                        if (actionsAttachees && session->GetActionStateVec2(actionDeplacement, etatDeplacement) &&
+                            etatDeplacement.active) {
+                                avance = etatDeplacement.current.y;
+                                droiteAxe = etatDeplacement.current.x;
+                        }
+                        if (NkInput.IsKeyDown(NkKey::NK_Z)) avance += 1.f;
+                        if (NkInput.IsKeyDown(NkKey::NK_S)) avance -= 1.f;
+                        if (NkInput.IsKeyDown(NkKey::NK_D)) droiteAxe += 1.f;
+                        if (NkInput.IsKeyDown(NkKey::NK_Q)) droiteAxe -= 1.f;
+                        if (avance != 0.f || droiteAxe != 0.f) {
+                                const NkVec3f avant = vues[0].orientation * NkVec3f{ 0.f, 0.f, -1.f };
+                                const NkVec3f droite = vues[0].orientation * NkVec3f{ 1.f, 0.f, 0.f };
+                                const float32 pas = 1.5f * (float32)(msImage / 1000.0);
+                                decalage.x += (avant.x * avance + droite.x * droiteAxe) * pas;
+                                decalage.z += (avant.z * avance + droite.z * droiteAxe) * pas;
+                                PositionnerEcoute({ decalage.x, decalage.y, decalage.z });
+                        }
                 }
                 if (!tourne) break;
 
