@@ -59,3 +59,11 @@ mesuré dès l'installation (aucun chiffre n'est inventé).
 - 4741 images avec le panneau : 6,942 ms en moyenne (max 11,641), soit 144,0 images/s.
 - Préparation du dessin : 0,095 ms (max 0,560).
 - Parcours : 3/3, 2 erreurs de guichet, 23,66 s (essai de fonctionnement).
+
+## Son placé à l'appel du numéro (Paolo, 20/12/2026, 16:46)
+- Sortie : WASAPI, 48000 Hz, 2 canaux, tampon de 1056 images (environ 22 ms, calculé : 1056 / 48000).
+- HRTF synthétique : 36 azimuts x 9 élévations x 128 échantillons.
+- Appel joué au guichet de l'étape (accueil, caisse, consultation), à la position du guichet.
+- Cadence avec le son : 8824 images, 6,943 ms en moyenne (max 15,993), 144,0 images/s ; préparation du dessin 0,102 ms (max 1,197).
+- Ce que j'ai entendu : un long bip, des deux côtés. Je n'ai pas constaté de placement net à gauche ou à droite : la spatialisation n'est pas démontrée.
+- Piste (non testée) : le son de l'appel est peut-être stéréo alors que la spatialisation HRTF attend peut-être un son mono ; je n'ai pas vérifié ce point dans les en-têtes.

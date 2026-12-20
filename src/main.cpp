@@ -33,6 +33,7 @@
 #include "NKRenderer/Tools/Text/NkTextRenderer.h"
 
 #include "NKXR/NKXR.h"
+#include "NKAudio/NkAudio.h"
 
 using namespace nkentseu;
 using namespace nkentseu::renderer;
@@ -471,6 +472,20 @@ namespace {
         // Le panneau : fixe dans l'espace, au-dessus du guichet de la station. Ses coins sont projetes
         // dans chaque oeil, donc il a sa propre disparite. Position et taille PROVISOIRES.
         // ---------------------------------------------------------------------
+        // L'appel du numero : un son joue A LA POSITION du guichet (spatialisation HRTF).
+        // Distances (1 m / 20 m) PROVISOIRES.
+        void JouerAppel(audio::AudioEngine &moteur, const audio::AudioSample &son, const Objet &o) {
+                audio::VoiceParams vp;
+                vp.source3d.positional = true;
+                vp.source3d.useHrtf = true;
+                vp.source3d.position[0] = o.centre.x;
+                vp.source3d.position[1] = o.centre.y + o.taille.y * 0.5f;
+                vp.source3d.position[2] = o.centre.z;
+                vp.source3d.minDistance = 1.f;
+                vp.source3d.maxDistance = 20.f;
+                moteur.Play(son, vp);
+        }
+
         void AjouterNombre(char *dest, int32 max, int32 n) {
                 char chiffres[12];
                 int32 i = 11;
@@ -641,6 +656,38 @@ int nkmain(const NkEntryState &state) {
         NkTextRenderer *texte = rEcran->GetTextRenderer();
         NkFontHandle police;
         if (texte != nullptr) police = texte->GetDefaultFont();
+
+        // Le son : moteur audio, HRTF synthetique (aucun fichier), un accord de deux notes pour l'appel.
+        // Les frequences (660 Hz et 880 Hz) sont des valeurs d'essai.
+        audio::AudioEngine &moteurSon = audio::AudioEngine::Instance();
+        audio::AudioSample sonAppel;
+        bool sonPret = false;
+        {
+                audio::AudioEngineConfig cfgSon;
+                cfgSon.enableHrtf = true;
+                if (moteurSon.Initialize(cfgSon)) {
+                        const bool hrtf = moteurSon.GenerateSyntheticHrtf();
+                        const float32 notes[2] = { 660.f, 880.f };
+                        sonAppel = audio::AudioGenerator::GenerateChord(notes, 2, 0.6f);
+                        sonPret = hrtf && sonAppel.IsValid();
+                        logger.Infof("[MonProjetVR] son : moteur %s ; HRTF %s ; sample %s\n", moteurSon.GetBackendName(),
+                                                 hrtf ? "oui" : "NON", sonAppel.IsValid() ? "oui" : "NON");
+                } else {
+                        logger.Infof("[MonProjetVR] son : moteur audio non initialise (le parcours continue sans son)\n");
+                }
+        }
+
+        // L'appel du numero au guichet de l'etape k : le son vient de ce guichet.
+        auto appeler = [&](int32 k) {
+                if (!sonPret) return;
+                for (int32 i = 0; i < nbObjets; ++i) {
+                        if (objets[i].guichet && stationDeObjet[i] == stationAttendue[k]) {
+                                JouerAppel(moteurSon, sonAppel, objets[i]);
+                                logger.Infof("[MonProjetVR] appel : ticket %d au guichet %s (son place)\n", (int)ticket, noms[k]);
+                                break;
+                        }
+                }
+        };
         bool tourne = true;
         while (tourne && fenetre.IsOpen()) {
                 // Temps écoulé depuis le début de l'image précédente = temps d'image (attente de l'écran comprise).
@@ -689,6 +736,7 @@ int nkmain(const NkEntryState &state) {
                                                 (void)chronoParcours.Reset();
                                                 (void)chronoEtape.Reset();
                                                 logger.Infof("[MonProjetVR] ticket pris : numero %d. Prochain guichet : %s\n", (int)ticket, noms[0]);
+                                                appeler(0);
                                         } else {
                                                 logger.Infof("[MonProjetVR] prenez d'abord un ticket au depart (T pour y revenir)\n");
                                         }
@@ -702,8 +750,10 @@ int nkmain(const NkEntryState &state) {
                                         if (etape >= nbEtapes)
                                                 logger.Infof("[MonProjetVR] PARCOURS termine en %.2f s, %d erreur(s). E pour recommencer\n",
                                                                          (double)chronoParcours.Elapsed().seconds, (int)erreurs);
-                                        else
+                                        else {
                                                 logger.Infof("[MonProjetVR] prochain guichet : %s\n", noms[etape]);
+                                                appeler(etape);
+                                        }
                                 } else {
                                         ++erreurs;
                                         logger.Infof("[MonProjetVR] ce guichet vous renvoie vers : %s (erreur %d)\n", noms[etape], (int)erreurs);
@@ -742,6 +792,16 @@ int nkmain(const NkEntryState &state) {
                                                                  (double)(ecartVoulu * 1000.f));
                                 } else {
                                         AppliquerEcart(vues, ecartVoulu);
+                                }
+                                if (sonPret) {
+                                        // Les oreilles : le milieu des deux yeux, dans le monde, et le regard de la tete.
+                                        const NkVec3f av = vues[0].orientation * NkVec3f{ 0.f, 0.f, -1.f };
+                                        const NkVec3f ha = vues[0].orientation * NkVec3f{ 0.f, 1.f, 0.f };
+                                        moteurSon.SetListenerPosition(
+                                                (vues[0].position.x + vues[1].position.x) * 0.5f + decalage.x,
+                                                (vues[0].position.y + vues[1].position.y) * 0.5f + decalage.y,
+                                                (vues[0].position.z + vues[1].position.z) * 0.5f + decalage.z);
+                                        moteurSon.SetListenerOrientation(av.x, av.y, av.z, ha.x, ha.y, ha.z);
                                 }
                                 if (ecartChange) {
                                         ecartChange = false;
@@ -848,6 +908,10 @@ int nkmain(const NkEntryState &state) {
         AfficherMesures("finale", mesureImage, mesureAttente, mesureDessin);
         logger.Infof("[MonProjetVR] %llu images, vues localisees : %llu\n", (unsigned long long)image,
                                  (unsigned long long)vuesLocalisees);
+        if (moteurSon.IsInitialized()) {
+                if (sonAppel.IsValid()) audio::AudioLoader::Free(sonAppel);
+                moteurSon.Shutdown();
+        }
         nkxr::NkXrSession::Destroy(session);
         NkRenderer::Destroy(rEcran);
         NkDeviceFactory::Destroy(device);

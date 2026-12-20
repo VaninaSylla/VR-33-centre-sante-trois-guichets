@@ -24,3 +24,7 @@ Tout ce que l'équipe n'a pas fait elle-même, avec sa source.
 
 
 - Paolo, 16/12/2026 : correction BOM et avertissements, notes de mesures, code du panneau de src/main.cpp .
+
+- Claude (Anthropic), 18/12/2026 : code du son placé (appel du numéro) dans src/main.cpp, d'après les en-têtes NKAudio du kit (Paolo).
+
+- Claude (Anthropic), 18/12/2026 : code du son placé (appel du numéro) dans src/main.cpp, d'après les en-têtes NKAudio du kit (Paolo).
