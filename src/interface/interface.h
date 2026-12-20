@@ -126,6 +126,12 @@ void deplacerObjetInterface(T &objet, Position3 oeil, Position3 regard, float di
 
 Position3 positionSonGuichet(EtapeInterface e);
 
+void PositionnerEcoute(Position3 p);
+
+void JouerAppelGuichet(EtapeInterface e, int numeroTicket);
+
+void ArreterAppel();
+
 struct ChronoEtapes {
     double debutSec;
     double dernierSec;

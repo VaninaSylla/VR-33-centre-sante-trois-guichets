@@ -554,6 +554,7 @@ int nkmain(const NkEntryState &state) {
         }
         int32 station = 0;
         NkVec3f decalage = stations[0];   // la personne a été déplacée de `decalage` par la téléportation
+        PositionnerEcoute({ decalage.x, decalage.y, decalage.z });
 
         // L'ordre du parcours : LU dans guichets.txt (une ligne "numero;nom" par guichet).
         char noms[kEtapesMax][32];
@@ -678,6 +679,7 @@ int nkmain(const NkEntryState &state) {
                                                 (void)chronoParcours.Reset();
                                                 (void)chronoEtape.Reset();
                                                 logger.Infof("[MonProjetVR] ticket pris : numero %d. Prochain guichet : %s\n", (int)ticket, noms[0]);
+                                                JouerAppelGuichet(EtapeInterface::Accueil, ticket);
                                         } else {
                                                 logger.Infof("[MonProjetVR] prenez d'abord un ticket au depart (T pour y revenir)\n");
                                         }
@@ -687,6 +689,7 @@ int nkmain(const NkEntryState &state) {
                                         const float64 sec = chronoEtape.Reset().seconds;
                                         logger.Infof("[MonProjetVR] ETAPE %d/%d (%s) terminee en %.2f s (ticket %d)\n", (int)(etape + 1),
                                                                  (int)nbEtapes, noms[etape], (double)sec, (int)ticket);
+                                        JouerAppelGuichet(static_cast<EtapeInterface>(etape + 1), ticket);
                                         ++etape;
                                         if (etape >= nbEtapes)
                                                 logger.Infof("[MonProjetVR] PARCOURS termine en %.2f s, %d erreur(s). E pour recommencer\n",
@@ -781,7 +784,7 @@ int nkmain(const NkEntryState &state) {
                 etat[0] = '\0';
                 detail[0] = '\0';
                 if (ticket == 0) {
-                        Ajouter(etat, 64, "Prenez un ticket au depart (E)");
+                        Ajouter(etat, 64, instructionPour(EtapeInterface::PriseTicket).texte);
                         Ajouter(detail, 64, "En attente");
                 } else {
                         Ajouter(detail, 64, "Ticket ");
@@ -842,5 +845,6 @@ int nkmain(const NkEntryState &state) {
         nkxr::NkXrSession::Destroy(session);
         NkRenderer::Destroy(rEcran);
         NkDeviceFactory::Destroy(device);
+        ArreterAppel();
         return vuesLocalisees > 0 ? 0 : 5;
 }
