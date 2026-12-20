@@ -1,4 +1,4 @@
-﻿# MESURES
+# MESURES
 
 Chaque chiffre est écrit avec sa machine, sa méthode et sa date.
 
@@ -6,10 +6,11 @@ Chaque chiffre est écrit avec sa machine, sa méthode et sa date.
 | Membre | Machine (CPU / GPU / RAM) | Méthode | Résultat | Date |
 |---|---|---|---|---|
 | Paolo | [à compléter] | [à compléter] | [à mesurer] | [date] |
-| Vanina | [à compléter] | [à compléter] | [à mesurer] | [date] |
+| Vanina | i7-13620H / RTX 4050 Laptop / 15,7 Go | `VR33.exe --mesure --images 600`, vsync off, NkChrono après 60 images d'échauffement | 540 images comptées, 6,942 ms moy. (max 8,618), 144,1 img/s ; WaitFrame 0,017 ms ; dessin 0,262 ms (max 1,077) | 20/12/2026 |
 
-Note : Vanina n'a pas encore le kit R3D 1.1.0 installé. Le temps d'image sera
-mesuré dès l'installation (aucun chiffre n'est inventé).
+Note : le kit R3D 1.1.0 de Vanina est installé et la mesure technique est faite (voir la section du 20/12/2026).
+Ce chiffre n'est pas encore une mesure d'usager : l'étude IA-5089 avec cinq personnes reste à faire.
+Aucun casque VR n'est à notre disposition pour l'instant : les passages se feront d'abord en NKXR Simulator, avec le confort noté comme celui de l'écran.
 
 ## Cadence : prédiction de pose active / inactive
 [à mesurer plus tard]
@@ -67,3 +68,12 @@ mesuré dès l'installation (aucun chiffre n'est inventé).
 - Cadence avec le son : 8824 images, 6,943 ms en moyenne (max 15,993), 144,0 images/s ; préparation du dessin 0,102 ms (max 1,197).
 - Ce que j'ai entendu : un long bip, des deux côtés. Je n'ai pas constaté de placement net à gauche ou à droite : la spatialisation n'est pas démontrée.
 - Piste (non testée) : le son de l'appel est peut-être stéréo alors que la spatialisation HRTF attend peut-être un son mono ; je n'ai pas vérifié ce point dans les en-têtes.
+## Mesure technique de Vanina (20/12/2026, 10:29)
+- Machine : 13th Gen Intel Core i7-13620H, NVIDIA GeForce RTX 4050 Laptop GPU retenue par Vulkan, 15,7 Go de RAM, Windows.
+- Méthode : `VR33.exe --mesure --images 600` avec `NK_FPS_CAP=0` ; option `--mesure` qui désactive la vsync et force au moins 600 images, puis `NkChrono` lit le temps d'image à partir de la 61e image.
+- Résultat : 600 images jouées, 540 images comptées, 6,942 ms par image en moyenne (max 8,618), 144,1 images/s.
+- Attente `WaitFrame` : 0,017 ms ; préparation du dessin : 0,262 ms en moyenne (max 1,077).
+- Limite : c'est un essai technique automatique, sans participant et sans mode B humain ; il ne remplace pas les cinq passages de l'étude IA-5089.
+- Limite matérielle : aucun casque VR n'est disponible dans l'équipe pour l'instant. Les cinq passages prévus se feront en NKXR Simulator (souris = tête, ZQSD = déplacement en mode B) ; une séance avec `NK_XR_BACKEND=openxr` sera ajoutée séparément dès qu'un casque sera disponible.
+
+- Précision (Paolo, 20/12/2026) : les mesures de son ci-dessus viennent de la version de src/main.cpp du commit 9feac6f (branche paolo : HRTF synthétique, positions lues dans objets.txt). Depuis la fusion du 20/12/2026, src/main.cpp de la branche commune utilise le son du module interface (Vanina) ; le son est à re-mesurer avec cette version.

@@ -21,7 +21,7 @@ Passer à l'accueil, puis à la caisse, puis en salle de consultation, **dans ce
 
 ## Jalons
 - Jalon 1 : 30 nov. – 06 déc. 2026
-- Jalon 2 : 07 déc. – 13 déc. 2026 (ce dépôt)
+- Jalon 2 : 07 déc. – 13 déc. 2026
 - Jalon 3 : 14 déc. – 20 déc. 2026
 - Jalon 4 : 21 déc. – 27 déc. 2026
 - Jalon 5 : 28 déc. 2026 – 03 janv. 2027
@@ -29,3 +29,8 @@ Passer à l'accueil, puis à la caisse, puis en salle de consultation, **dans ce
 
 ## Prérequis éthique (S1)
 Obtenir l'accord du centre avant toute mesure ou photo. Aucune personne soignée sur les photos. Sans cet accord, l'équipe change de sujet dès la première semaine.
+
+## Construction
+- Kit graphique : **R3D 1.1.0** (un seul kit, contient NKXR), placé dans `Kits/R3D` (dossier ignoré par Git).
+- Jenga 2.12.1 avec le compilateur clang 18 / libc++ fourni par NKCode 1.7.2.
+- Construire : `jenga build`, puis lancer : `jenga run`.

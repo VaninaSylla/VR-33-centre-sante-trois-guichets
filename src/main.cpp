@@ -8,10 +8,11 @@
 //
 // Touches : T = station suivante (départ, puis chaque guichet) ; ESPACE = saisir / poser l'objet visé ;
 //           E = prendre le ticket (au départ) ou le présenter (à un guichet) ;
-//           I / K = écarter / rapprocher les yeux de 5 mm.
-// Le simulateur : souris = tête ; ZQSD ou WASD = déplacement.
+//           I / K = écarter / rapprocher les yeux de 5 mm ; M = basculer mode A / mode B.
+// Le simulateur : souris = tête ; en mode B, ZQSD ou le stick XR déplace en continu.
 //
-// Arguments (facultatifs) : --images N ; --objets CHEMIN ; --guichets CHEMIN.
+// Arguments (facultatifs) : --images N ; --mesure (vsync off, 600 images min., NkChrono) ;
+//                           --objets CHEMIN ; --guichets CHEMIN.
 // Variables : NK_XR_SIM_POSE="lacet,tangage,x,y,z" fige la tête ; NK_XR_SIM_IPD=<m> ; NK_XR_SIM_HZ ;
 //             NK_XR_SIM_LATENCY_MS ; NK_GFX_BACKEND ; NK_GPU.
 // =============================================================================
@@ -32,8 +33,9 @@
 #include "NKRenderer/Tools/Render2D/NkRender2D.h"
 #include "NKRenderer/Tools/Text/NkTextRenderer.h"
 
+#include "interface/interface.h"
+
 #include "NKXR/NKXR.h"
-#include "NKAudio/NkAudio.h"
 
 using namespace nkentseu;
 using namespace nkentseu::renderer;
@@ -199,27 +201,7 @@ namespace {
         }
 
         int32 LireFichierObjets(const char *contenu, Objet *objets, int32 max) {
-                int32 nb = 0;
-                const char *s = contenu;
-                while (*s != '\0' && nb < max) {
-                        while (EstEspace(*s) || *s == '\n') ++s;
-                        if (*s == '\0') break;
-                        if (*s == '#') {
-                                while (*s != '\n' && *s != '\0') ++s;
-                                continue;
-                        }
-                        Objet o;
-                        o.guichet = false;
-                        o.nom[0] = '\0';
-                        o.centre = { 0.f, 0.f, 0.f };
-                        o.taille = { 1.f, 1.f, 1.f };
-                        if (LireLigne(s, o))
-                                objets[nb++] = o;
-                        else
-                                logger.Infof("[MonProjetVR] ligne d'objet ignoree (format incorrect)\n");
-                        while (*s != '\n' && *s != '\0') ++s;
-                }
-                return nb;
+                return chargerObjetsInterface(contenu, objets, max);
         }
 
         // L'ordre des guichets : une ligne "numero;nom" par guichet, dans l'ordre du parcours.
@@ -472,20 +454,6 @@ namespace {
         // Le panneau : fixe dans l'espace, au-dessus du guichet de la station. Ses coins sont projetes
         // dans chaque oeil, donc il a sa propre disparite. Position et taille PROVISOIRES.
         // ---------------------------------------------------------------------
-        // L'appel du numero : un son joue A LA POSITION du guichet (spatialisation HRTF).
-        // Distances (1 m / 20 m) PROVISOIRES.
-        void JouerAppel(audio::AudioEngine &moteur, const audio::AudioSample &son, const Objet &o) {
-                audio::VoiceParams vp;
-                vp.source3d.positional = true;
-                vp.source3d.useHrtf = true;
-                vp.source3d.position[0] = o.centre.x;
-                vp.source3d.position[1] = o.centre.y + o.taille.y * 0.5f;
-                vp.source3d.position[2] = o.centre.z;
-                vp.source3d.minDistance = 1.f;
-                vp.source3d.maxDistance = 20.f;
-                moteur.Play(son, vp);
-        }
-
         void AjouterNombre(char *dest, int32 max, int32 n) {
                 char chiffres[12];
                 int32 i = 11;
@@ -522,17 +490,26 @@ namespace {
                 return 0;
         }
 
+        bool EstModeMesure(const NkEntryState &state) {
+                for (usize i = 0; i < state.args.Size(); ++i) {
+                        if (state.args[i] == "--mesure") return true;
+                }
+                return false;
+        }
+
 } // namespace
 
 int nkmain(const NkEntryState &state) {
-        const uint64 imagesMax = LireImages(state);
+        const bool modeMesure = EstModeMesure(state);
+        uint64 imagesMax = LireImages(state);
+        if (modeMesure && imagesMax < 600) imagesMax = 600;
 
         NkWindowConfig cfg;
         cfg.title = "MonProjetVR (NKXR + NKRenderer)";
         cfg.width = 960;
         cfg.height = 480;
         cfg.centered = true;
-        cfg.vsync = true;
+        cfg.vsync = !modeMesure;
         NkWindow fenetre(cfg);
         if (!fenetre.IsValid()) {
                 logger.Errorf("[MonProjetVR] la fenetre n'a pas pu s'ouvrir\n");
@@ -548,6 +525,11 @@ int nkmain(const NkEntryState &state) {
                 logger.Errorf("[MonProjetVR] la session XR a ete refusee\n");
                 return 2;
         }
+
+        nkxr::NkXrActionSet actions;
+        const nkxr::NkXrActionHandle actionDeplacement = actions.CreateAction(
+                { "deplacement", nkxr::NkXrActionType::NK_XR_ACTION_VEC2, nkxr::NkXrActionUsage::NK_XR_USAGE_MOVE });
+        const bool actionsAttachees = session->AttachActionSet(actions);
 
         NkDeviceInitInfo devInit{};
         devInit.surface = fenetre.GetSurfaceDesc();
@@ -568,6 +550,10 @@ int nkmain(const NkEntryState &state) {
         }
         logger.Infof("[MonProjetVR] API graphique : %s ; systeme XR : %s\n", NkGraphicsApiName(devInit.api),
                                  session->GetSystemInfo().systemName);
+        if (modeMesure) {
+                logger.Infof("[MonProjetVR] MODE MESURE : vsync desactivee, %llu images, NkChrono actif\n",
+                                 (unsigned long long)imagesMax);
+        }
 
         // Les objets, lus depuis le fichier texte.
         Objet objets[kObjetsMax];
@@ -587,6 +573,7 @@ int nkmain(const NkEntryState &state) {
         }
         int32 station = 0;
         NkVec3f decalage = stations[0];   // la personne a été déplacée de `decalage` par la téléportation
+        PositionnerEcoute({ decalage.x, decalage.y, decalage.z });
 
         // L'ordre du parcours : LU dans guichets.txt (une ligne "numero;nom" par guichet).
         char noms[kEtapesMax][32];
@@ -622,7 +609,7 @@ int nkmain(const NkEntryState &state) {
                         ++nbEtapes;
                 }
         }
-        logger.Infof("[MonProjetVR] parcours : %d etapes. Touches : T station suivante, E ticket, ESPACE saisir/poser, I/K ecart des yeux\n",
+        logger.Infof("[MonProjetVR] parcours : %d etapes. Touches : T station suivante, E ticket, ESPACE saisir/poser, I/K ecart des yeux, M mode A/B\n",
                                  (int)nbEtapes);
 
         int32 tenu = -1;                  // l'objet tenu en main (-1 : aucun)
@@ -647,6 +634,7 @@ int nkmain(const NkEntryState &state) {
 
         uint64 derniereTouche = 0;        // anti-rebond : on ignore une touche répétée pendant 12 images
         bool vuesPretes = false;
+        bool modeContinu = false;         // A = téléportation par T ; B = déplacement continu
 
         const float32 demi = (float32)devInit.width * 0.5f;
         const Panneau panneaux[nkxr::NK_XR_EYE_COUNT] = { { 0.f, 0.f, demi, (float32)devInit.height },
@@ -656,38 +644,6 @@ int nkmain(const NkEntryState &state) {
         NkTextRenderer *texte = rEcran->GetTextRenderer();
         NkFontHandle police;
         if (texte != nullptr) police = texte->GetDefaultFont();
-
-        // Le son : moteur audio, HRTF synthetique (aucun fichier), un accord de deux notes pour l'appel.
-        // Les frequences (660 Hz et 880 Hz) sont des valeurs d'essai.
-        audio::AudioEngine &moteurSon = audio::AudioEngine::Instance();
-        audio::AudioSample sonAppel;
-        bool sonPret = false;
-        {
-                audio::AudioEngineConfig cfgSon;
-                cfgSon.enableHrtf = true;
-                if (moteurSon.Initialize(cfgSon)) {
-                        const bool hrtf = moteurSon.GenerateSyntheticHrtf();
-                        const float32 notes[2] = { 660.f, 880.f };
-                        sonAppel = audio::AudioGenerator::GenerateChord(notes, 2, 0.6f);
-                        sonPret = hrtf && sonAppel.IsValid();
-                        logger.Infof("[MonProjetVR] son : moteur %s ; HRTF %s ; sample %s\n", moteurSon.GetBackendName(),
-                                                 hrtf ? "oui" : "NON", sonAppel.IsValid() ? "oui" : "NON");
-                } else {
-                        logger.Infof("[MonProjetVR] son : moteur audio non initialise (le parcours continue sans son)\n");
-                }
-        }
-
-        // L'appel du numero au guichet de l'etape k : le son vient de ce guichet.
-        auto appeler = [&](int32 k) {
-                if (!sonPret) return;
-                for (int32 i = 0; i < nbObjets; ++i) {
-                        if (objets[i].guichet && stationDeObjet[i] == stationAttendue[k]) {
-                                JouerAppel(moteurSon, sonAppel, objets[i]);
-                                logger.Infof("[MonProjetVR] appel : ticket %d au guichet %s (son place)\n", (int)ticket, noms[k]);
-                                break;
-                        }
-                }
-        };
         bool tourne = true;
         while (tourne && fenetre.IsOpen()) {
                 // Temps écoulé depuis le début de l'image précédente = temps d'image (attente de l'écran comprise).
@@ -702,10 +658,17 @@ int nkmain(const NkEntryState &state) {
                         if (touche == nullptr || image < derniereTouche + 12) continue;
                         const NkKey cle = touche->GetKey();
 
-                        if (cle == kToucheTeleport) {
+                        if (cle == NkKey::NK_M) {
+                                derniereTouche = image;
+                                modeContinu = !modeContinu;
+                                logger.Infof("[MonProjetVR] mode %s : %s\n", modeContinu ? "B" : "A",
+                                                 modeContinu ? "deplacement continu au stick / ZQSD"
+                                                             : "teleportation par T");
+                        } else if (cle == kToucheTeleport) {
                                 derniereTouche = image;
                                 station = (station + 1) % nbStations;
                                 decalage = stations[station];
+                                PositionnerEcoute({ decalage.x, decalage.y, decalage.z });
                                 logger.Infof("[MonProjetVR] teleportation : station %d sur %d\n", (int)(station + 1), (int)nbStations);
                         } else if (cle == kToucheSaisir && vuesPretes) {
                                 derniereTouche = image;
@@ -714,7 +677,14 @@ int nkmain(const NkEntryState &state) {
                                         tenu = -1;
                                 } else {
                                         float32 d = 2.f;
-                                        const int32 vise = ObjetVise(vues[0], decalage, objets, nbObjets, d);
+                                        const NkVec3f avantSaisie = vues[0].orientation * NkVec3f{ 0.f, 0.f, -1.f };
+                                        const Position3 oeilSaisie = {
+                                                vues[0].position.x + decalage.x,
+                                                vues[0].position.y + decalage.y,
+                                                vues[0].position.z + decalage.z
+                                        };
+                                        const Position3 regardSaisie = { avantSaisie.x, avantSaisie.y, avantSaisie.z };
+                                        const int32 vise = saisirObjetInterface(objets, nbObjets, oeilSaisie, regardSaisie, d);
                                         if (vise >= 0) {
                                                 tenu = vise;
                                                 distanceTenue = d < 1.5f ? 1.5f : d;
@@ -736,7 +706,7 @@ int nkmain(const NkEntryState &state) {
                                                 (void)chronoParcours.Reset();
                                                 (void)chronoEtape.Reset();
                                                 logger.Infof("[MonProjetVR] ticket pris : numero %d. Prochain guichet : %s\n", (int)ticket, noms[0]);
-                                                appeler(0);
+                                                JouerAppelGuichet(EtapeInterface::Accueil, ticket);
                                         } else {
                                                 logger.Infof("[MonProjetVR] prenez d'abord un ticket au depart (T pour y revenir)\n");
                                         }
@@ -746,14 +716,13 @@ int nkmain(const NkEntryState &state) {
                                         const float64 sec = chronoEtape.Reset().seconds;
                                         logger.Infof("[MonProjetVR] ETAPE %d/%d (%s) terminee en %.2f s (ticket %d)\n", (int)(etape + 1),
                                                                  (int)nbEtapes, noms[etape], (double)sec, (int)ticket);
+                                        JouerAppelGuichet(static_cast<EtapeInterface>(etape + 1), ticket);
                                         ++etape;
                                         if (etape >= nbEtapes)
                                                 logger.Infof("[MonProjetVR] PARCOURS termine en %.2f s, %d erreur(s). E pour recommencer\n",
                                                                          (double)chronoParcours.Elapsed().seconds, (int)erreurs);
-                                        else {
+                                        else
                                                 logger.Infof("[MonProjetVR] prochain guichet : %s\n", noms[etape]);
-                                                appeler(etape);
-                                        }
                                 } else {
                                         ++erreurs;
                                         logger.Infof("[MonProjetVR] ce guichet vous renvoie vers : %s (erreur %d)\n", noms[etape], (int)erreurs);
@@ -771,6 +740,28 @@ int nkmain(const NkEntryState &state) {
                         if (xe.type == nkxr::NkXrEventType::NK_XR_EVENT_STATE_CHANGED &&
                                 xe.state == nkxr::NkXrSessionState::NK_XR_STATE_READY)
                                 session->Begin();
+                }
+                if (actionsAttachees) (void)session->SyncActions();
+                if (modeContinu && vuesPretes && msImage > 0.0) {
+                        float32 avance = 0.f, droiteAxe = 0.f;
+                        nkxr::NkXrActionStateVec2 etatDeplacement;
+                        if (actionsAttachees && session->GetActionStateVec2(actionDeplacement, etatDeplacement) &&
+                            etatDeplacement.active) {
+                                avance = etatDeplacement.current.y;
+                                droiteAxe = etatDeplacement.current.x;
+                        }
+                        if (NkInput.IsKeyDown(NkKey::NK_Z)) avance += 1.f;
+                        if (NkInput.IsKeyDown(NkKey::NK_S)) avance -= 1.f;
+                        if (NkInput.IsKeyDown(NkKey::NK_D)) droiteAxe += 1.f;
+                        if (NkInput.IsKeyDown(NkKey::NK_Q)) droiteAxe -= 1.f;
+                        if (avance != 0.f || droiteAxe != 0.f) {
+                                const NkVec3f avant = vues[0].orientation * NkVec3f{ 0.f, 0.f, -1.f };
+                                const NkVec3f droite = vues[0].orientation * NkVec3f{ 1.f, 0.f, 0.f };
+                                const float32 pas = 1.5f * (float32)(msImage / 1000.0);
+                                decalage.x += (avant.x * avance + droite.x * droiteAxe) * pas;
+                                decalage.z += (avant.z * avance + droite.z * droiteAxe) * pas;
+                                PositionnerEcoute({ decalage.x, decalage.y, decalage.z });
+                        }
                 }
                 if (!tourne) break;
 
@@ -793,16 +784,6 @@ int nkmain(const NkEntryState &state) {
                                 } else {
                                         AppliquerEcart(vues, ecartVoulu);
                                 }
-                                if (sonPret) {
-                                        // Les oreilles : le milieu des deux yeux, dans le monde, et le regard de la tete.
-                                        const NkVec3f av = vues[0].orientation * NkVec3f{ 0.f, 0.f, -1.f };
-                                        const NkVec3f ha = vues[0].orientation * NkVec3f{ 0.f, 1.f, 0.f };
-                                        moteurSon.SetListenerPosition(
-                                                (vues[0].position.x + vues[1].position.x) * 0.5f + decalage.x,
-                                                (vues[0].position.y + vues[1].position.y) * 0.5f + decalage.y,
-                                                (vues[0].position.z + vues[1].position.z) * 0.5f + decalage.z);
-                                        moteurSon.SetListenerOrientation(av.x, av.y, av.z, ha.x, ha.y, ha.z);
-                                }
                                 if (ecartChange) {
                                         ecartChange = false;
                                         const char *nomObjet = "";
@@ -819,11 +800,13 @@ int nkmain(const NkEntryState &state) {
                 // L'objet tenu suit le regard, posé au sol, à la distance où on l'a saisi.
                 if (vuesOk && tenu >= 0) {
                         const NkVec3f avant = vues[0].orientation * NkVec3f{ 0.f, 0.f, -1.f };
-                        const float32 tx = (vues[0].position.x + vues[1].position.x) * 0.5f + decalage.x;
-                        const float32 tz = (vues[0].position.z + vues[1].position.z) * 0.5f + decalage.z;
-                        objets[tenu].centre.x = tx + avant.x * distanceTenue;
-                        objets[tenu].centre.z = tz + avant.z * distanceTenue;
-                        objets[tenu].centre.y = 0.f;
+                        const Position3 oeilTenue = {
+                                (vues[0].position.x + vues[1].position.x) * 0.5f + decalage.x,
+                                (vues[0].position.y + vues[1].position.y) * 0.5f + decalage.y,
+                                (vues[0].position.z + vues[1].position.z) * 0.5f + decalage.z
+                        };
+                        const Position3 regardTenue = { avant.x, avant.y, avant.z };
+                        deplacerObjetInterface(objets[tenu], oeilTenue, regardTenue, distanceTenue);
                 }
 
                 // Le ticket tenu en main : devant, un peu à droite et en dessous du regard.
@@ -850,7 +833,7 @@ int nkmain(const NkEntryState &state) {
                 etat[0] = '\0';
                 detail[0] = '\0';
                 if (ticket == 0) {
-                        Ajouter(etat, 64, "Prenez un ticket au depart (E)");
+                        Ajouter(etat, 64, instructionPour(EtapeInterface::PriseTicket).texte);
                         Ajouter(detail, 64, "En attente");
                 } else {
                         Ajouter(detail, 64, "Ticket ");
@@ -908,12 +891,9 @@ int nkmain(const NkEntryState &state) {
         AfficherMesures("finale", mesureImage, mesureAttente, mesureDessin);
         logger.Infof("[MonProjetVR] %llu images, vues localisees : %llu\n", (unsigned long long)image,
                                  (unsigned long long)vuesLocalisees);
-        if (moteurSon.IsInitialized()) {
-                if (sonAppel.IsValid()) audio::AudioLoader::Free(sonAppel);
-                moteurSon.Shutdown();
-        }
         nkxr::NkXrSession::Destroy(session);
         NkRenderer::Destroy(rEcran);
         NkDeviceFactory::Destroy(device);
+        ArreterAppel();
         return vuesLocalisees > 0 ? 0 : 5;
 }
