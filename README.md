@@ -29,3 +29,8 @@ Passer à l'accueil, puis à la caisse, puis en salle de consultation, **dans ce
 
 ## Prérequis éthique (S1)
 Obtenir l'accord du centre avant toute mesure ou photo. Aucune personne soignée sur les photos. Sans cet accord, l'équipe change de sujet dès la première semaine.
+
+## Construction
+- Kit graphique : **R3D 1.1.0** (un seul kit, contient NKXR), placé dans `Kits/R3D` (dossier ignoré par Git).
+- Jenga 2.12.1 avec le compilateur clang 18 / libc++ fourni par NKCode 1.7.2.
+- Construire : `jenga build`, puis lancer : `jenga run`.
