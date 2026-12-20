@@ -21,7 +21,7 @@ Passer à l'accueil, puis à la caisse, puis en salle de consultation, **dans ce
 
 ## Jalons
 - Jalon 1 : 30 nov. – 06 déc. 2026
-- Jalon 2 : 07 déc. – 13 déc. 2026 (ce dépôt)
+- Jalon 2 : 07 déc. – 13 déc. 2026
 - Jalon 3 : 14 déc. – 20 déc. 2026
 - Jalon 4 : 21 déc. – 27 déc. 2026
 - Jalon 5 : 28 déc. 2026 – 03 janv. 2027
