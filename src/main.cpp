@@ -5,6 +5,10 @@
 //             - ÉCART ENTRE LES YEUX réglable au clavier, avec la disparité mesurée en pixels ;
 //             - TICKET numéroté tenu en main ; PARCOURS par étapes dont l'ordre est LU dans guichets.txt,
 //               avec renvoi vers le bon guichet en cas d'erreur et temps mesuré ÉTAPE PAR ÉTAPE.
+//   jalon 4 : - COÛT DE LA STÉRÉO : option --mono (un seul œil dessiné) ; temps de la scène et du panneau
+//               mesurés à part ; médiane et 95e centile ; option --charge N pour amplifier le signal ;
+//             - OPTIMISATION : option --optim 0|1|2 (0 = code d'origine, conservé pour comparer) ;
+//             - PANNEAU : constantes nommées et calcul de la taille angulaire d'une lettre.
 //
 // Touches : T = station suivante (départ, puis chaque guichet) ; ESPACE = saisir / poser l'objet visé ;
 //           E = prendre le ticket (au départ) ou le présenter (à un guichet) ;
@@ -13,7 +17,8 @@
 //
 // Pose : --pose (compare la pose predite et non predite) ; --sans-prediction (utilise la pose non predite).
 // Arguments (facultatifs) : --images N ; --mesure (vsync off, 600 images min., NkChrono) ;
-//                           --objets CHEMIN ; --guichets CHEMIN.
+//                           --objets CHEMIN ; --guichets CHEMIN ;
+//                           --mono ; --charge N (1 à 16) ; --optim 0|1|2 (défaut 2).
 // Variables : NK_XR_SIM_POSE="lacet,tangage,x,y,z" fige la tête ; NK_XR_SIM_IPD=<m> ; NK_XR_SIM_HZ ;
 //             NK_XR_SIM_LATENCY_MS ; NK_GFX_BACKEND ; NK_GPU.
 // =============================================================================
@@ -62,6 +67,9 @@ namespace {
         // Le plan proche : un point plus près de l'œil que 5 cm n'est pas projeté.
         constexpr float32 kProche = 0.05f;
 
+        // Nombre de lignes envoyées à Render2D : preuve que l'image est la même quel que soit le niveau d'optimisation.
+        uint64 gLignes = 0;
+
         // ---------------------------------------------------------------------
         // Petits outils sur les textes (sans bibliothèque standard).
         // ---------------------------------------------------------------------
@@ -97,25 +105,53 @@ namespace {
         // ---------------------------------------------------------------------
         // Mesures de temps : une moyenne, un maximum, un nombre d'échantillons.
         // ---------------------------------------------------------------------
+        // Les durées sont rangées dans des casiers de largeur fixe : cela donne la médiane et le 95e centile
+        // (au demi-casier près) sans garder toutes les valeurs.
+        constexpr int32 kCasiers = 2000;
         struct Mesure {
                 float64 somme = 0.0;
                 float64 maxi = 0.0;
+                float64 largeur = 0.01;      // largeur d'un casier, en ms
                 uint64 n = 0;
+                uint32 casier[kCasiers];
+                explicit Mesure(float64 largeurCasier = 0.01) : largeur(largeurCasier) {
+                        for (int32 i = 0; i < kCasiers; ++i) casier[i] = 0;
+                }
                 void Ajouter(float64 ms) {
                         somme += ms;
                         if (ms > maxi) maxi = ms;
                         ++n;
+                        int32 k = (int32)(ms / largeur);
+                        if (k < 0) k = 0;
+                        if (k >= kCasiers) k = kCasiers - 1;
+                        ++casier[k];
                 }
                 float64 Moyenne() const { return n > 0 ? somme / (float64)n : 0.0; }
+                // Le centile p (entre 0 et 1) : le milieu du casier où l'on atteint p * n échantillons.
+                float64 Centile(float64 p) const {
+                        if (n == 0) return 0.0;
+                        const float64 cible = p * (float64)n;
+                        float64 cumul = 0.0;
+                        for (int32 i = 0; i < kCasiers; ++i) {
+                                cumul += (float64)casier[i];
+                                if (cumul >= cible) return ((float64)i + 0.5) * largeur;
+                        }
+                        return maxi;
+                }
         };
 
-        void AfficherMesures(const char *titre, const Mesure &image, const Mesure &attente, const Mesure &dessin) {
+        void AfficherMesures(const char *titre, const Mesure &image, const Mesure &attente, const Mesure &dessin,
+                                                 const Mesure &scene, const Mesure &panneau) {
                 const float64 m = image.Moyenne();
-                logger.Infof("[MonProjetVR] MESURE %s : %llu images | temps d'image moyen %.3f ms (max %.3f) = %.1f images/s "
-                                         "| attente WaitFrame %.3f ms | preparation du dessin %.3f ms (max %.3f)\n",
-                                         titre, (unsigned long long)image.n, (double)m, (double)image.maxi,
-                                         (double)(m > 0.0 ? 1000.0 / m : 0.0), (double)attente.Moyenne(),
-                                         (double)dessin.Moyenne(), (double)dessin.maxi);
+                logger.Infof("[MonProjetVR] MESURE %s : %llu images | temps d'image moyen %.3f ms (mediane %.3f, p95 %.3f, max %.3f) "
+                                         "= %.1f images/s | attente WaitFrame %.3f ms\n",
+                                         titre, (unsigned long long)image.n, (double)m, (double)image.Centile(0.5),
+                                         (double)image.Centile(0.95), (double)image.maxi,
+                                         (double)(m > 0.0 ? 1000.0 / m : 0.0), (double)attente.Moyenne());
+                logger.Infof("[MonProjetVR] MESURE %s : preparation du dessin %.4f ms (mediane %.4f, p95 %.4f, max %.4f) "
+                                         "dont scene %.4f ms et panneau %.4f ms\n",
+                                         titre, (double)dessin.Moyenne(), (double)dessin.Centile(0.5), (double)dessin.Centile(0.95),
+                                         (double)dessin.maxi, (double)scene.Moyenne(), (double)panneau.Moyenne());
         }
 
         // ---------------------------------------------------------------------
@@ -332,10 +368,101 @@ namespace {
                         if (!aDevant) la = coupe; else lb = coupe;
                 }
                 NkVec2f ea = Projeter(vue, p, la), eb = Projeter(vue, p, lb);
-                if (CouperAuPanneau(p, ea, eb)) r2d->DrawLine(ea, eb, couleur, 2.f);
+                if (CouperAuPanneau(p, ea, eb)) {
+                        r2d->DrawLine(ea, eb, couleur, 2.f);
+                        ++gLignes;
+                }
         }
 
-        // Une boîte (un guichet, un banc, le ticket) : ses douze arêtes.
+        // ---------------------------------------------------------------------
+        // OPTIMISATION (jalon 4). Ce qui ne change pas pendant une image est calculé UNE fois par œil
+        // (au lieu de l'être à chaque point projeté), et les 8 coins d'une boîte sont transformés une
+        // seule fois (au lieu de 24 fois : 12 arêtes x 2 extrémités).
+        // ---------------------------------------------------------------------
+        struct OeilPret {
+                NkQuatf conj;                        // conjugué de l'orientation de l'oeil
+                NkVec3f pos;                         // position de l'oeil dans la piece (position XR + decalage)
+                float32 gauche, droite, haut, bas;   // tangentes du champ de vision
+                float32 invLargeur, invHauteur;      // 1 / (droite - gauche) et 1 / (haut - bas)
+        };
+
+        OeilPret PreparerOeil(const nkxr::NkXrView &vue, const NkVec3f &deca) {
+                OeilPret o;
+                o.conj = vue.orientation.Conjugate();
+                o.pos = { vue.position.x + deca.x, vue.position.y + deca.y, vue.position.z + deca.z };
+                o.gauche = math::NkTan(vue.fov.angleLeft);
+                o.droite = math::NkTan(vue.fov.angleRight);
+                o.haut = math::NkTan(vue.fov.angleUp);
+                o.bas = math::NkTan(vue.fov.angleDown);
+                o.invLargeur = 1.f / (o.droite - o.gauche);
+                o.invHauteur = 1.f / (o.haut - o.bas);
+                return o;
+        }
+
+        NkVec3f VersOeilP(const OeilPret &o, const NkVec3f &monde) {
+                return o.conj * (monde - o.pos);
+        }
+
+        NkVec2f ProjeterP(const OeilPret &o, const Panneau &p, const NkVec3f &local) {
+                const float32 tx = local.x / -local.z;
+                const float32 ty = local.y / -local.z;
+                return { p.x + (tx - o.gauche) * o.invLargeur * p.l, p.y + (o.haut - ty) * o.invHauteur * p.h };
+        }
+
+        // Un segment dont les extrémités sont DÉJÀ dans le repère de l'œil.
+        void SegmentLocal(NkRender2D *r2d, const OeilPret &o, const Panneau &p, NkVec3f la, NkVec3f lb,
+                                          const NkVec4f &couleur) {
+                const bool aDevant = la.z <= -kProche, bDevant = lb.z <= -kProche;
+                if (!aDevant && !bDevant) return;
+                if (!aDevant || !bDevant) {
+                        const float32 t = (-kProche - la.z) / (lb.z - la.z);
+                        const NkVec3f coupe = { la.x + (lb.x - la.x) * t, la.y + (lb.y - la.y) * t, -kProche };
+                        if (!aDevant) la = coupe; else lb = coupe;
+                }
+                NkVec2f ea = ProjeterP(o, p, la), eb = ProjeterP(o, p, lb);
+                if (CouperAuPanneau(p, ea, eb)) {
+                        r2d->DrawLine(ea, eb, couleur, 2.f);
+                        ++gLignes;
+                }
+        }
+
+        // Une boîte avec ses 8 coins transformés une fois. Si `elaguer` : une boîte entièrement derrière l'oeil,
+        // ou entièrement du même côté hors du champ de vision, ne produirait aucune ligne : on ne la dessine pas.
+        void DessinerBoiteRapide(NkRender2D *r2d, const OeilPret &o, const Panneau &p, const Objet &ob,
+                                                         const NkVec4f &couleur, bool elaguer) {
+                const float32 x0 = ob.centre.x - ob.taille.x * 0.5f, x1 = ob.centre.x + ob.taille.x * 0.5f;
+                const float32 y0 = ob.centre.y, y1 = ob.centre.y + ob.taille.y;
+                const float32 z0 = ob.centre.z - ob.taille.z * 0.5f, z1 = ob.centre.z + ob.taille.z * 0.5f;
+                const NkVec3f m[8] = { { x0, y0, z0 }, { x1, y0, z0 }, { x1, y1, z0 }, { x0, y1, z0 },
+                                                           { x0, y0, z1 }, { x1, y0, z1 }, { x1, y1, z1 }, { x0, y1, z1 } };
+                NkVec3f c[8];
+                for (int32 i = 0; i < 8; ++i) c[i] = VersOeilP(o, m[i]);
+                if (elaguer) {
+                        bool toutDerriere = true, tousDevant = true;
+                        for (int32 i = 0; i < 8; ++i) {
+                                if (c[i].z <= -kProche) toutDerriere = false;
+                                else tousDevant = false;
+                        }
+                        if (toutDerriere) return;
+                        if (tousDevant) {
+                                bool aGauche = true, aDroite = true, enHaut = true, enBas = true;
+                                for (int32 i = 0; i < 8; ++i) {
+                                        const float32 tx = c[i].x / -c[i].z;
+                                        const float32 ty = c[i].y / -c[i].z;
+                                        if (tx >= o.gauche) aGauche = false;
+                                        if (tx <= o.droite) aDroite = false;
+                                        if (ty <= o.haut) enHaut = false;
+                                        if (ty >= o.bas) enBas = false;
+                                }
+                                if (aGauche || aDroite || enHaut || enBas) return;
+                        }
+                }
+                const int32 aretes[12][2] = { { 0, 1 }, { 1, 2 }, { 2, 3 }, { 3, 0 }, { 4, 5 }, { 5, 6 },
+                                                                          { 6, 7 }, { 7, 4 }, { 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 } };
+                for (int32 a = 0; a < 12; ++a) SegmentLocal(r2d, o, p, c[aretes[a][0]], c[aretes[a][1]], couleur);
+        }
+
+        // Une boîte (un guichet, un banc, le ticket) : ses douze arêtes (code d'origine, niveau 0).
         void DessinerBoite(NkRender2D *r2d, const nkxr::NkXrView &vue, const NkVec3f &deca, const Panneau &p,
                                            const Objet &o, const NkVec4f &couleur) {
                 const float32 x0 = o.centre.x - o.taille.x * 0.5f, x1 = o.centre.x + o.taille.x * 0.5f;
@@ -352,25 +479,44 @@ namespace {
         // (un carré par étape : plein = fait) et une petite croix au centre pour viser.
         void DessinerOeil(NkRender2D *r2d, const nkxr::NkXrView &vue, const NkVec3f &deca, const Panneau &p,
                                           const Objet *objets, int32 nb, int32 cible, int32 tenu,
-                                          const Objet *ticket, int32 etape, int32 nbEtapes) {
+                                          const Objet *ticket, int32 etape, int32 nbEtapes, int32 niveau) {
                 r2d->FillRect({ p.x, p.y, p.l, p.h }, { 0.06f, 0.07f, 0.10f, 1.f });
+                const bool rapide = (niveau >= 1);
+                OeilPret oeilPret;
+                if (rapide) oeilPret = PreparerOeil(vue, deca);
                 const NkVec4f grille = { 0.30f, 0.32f, 0.38f, 1.f };
                 for (int32 i = -6; i <= 6; ++i) {
                         const float32 k = (float32)i;
-                        Segment(r2d, vue, deca, p, { k, 0.f, -12.f }, { k, 0.f, 2.f }, grille);
+                        if (rapide)
+                                SegmentLocal(r2d, oeilPret, p, VersOeilP(oeilPret, { k, 0.f, -12.f }),
+                                                         VersOeilP(oeilPret, { k, 0.f, 2.f }), grille);
+                        else
+                                Segment(r2d, vue, deca, p, { k, 0.f, -12.f }, { k, 0.f, 2.f }, grille);
                 }
                 for (int32 j = -12; j <= 2; ++j) {
                         const float32 k = (float32)j;
-                        Segment(r2d, vue, deca, p, { -6.f, 0.f, k }, { 6.f, 0.f, k }, grille);
+                        if (rapide)
+                                SegmentLocal(r2d, oeilPret, p, VersOeilP(oeilPret, { -6.f, 0.f, k }),
+                                                         VersOeilP(oeilPret, { 6.f, 0.f, k }), grille);
+                        else
+                                Segment(r2d, vue, deca, p, { -6.f, 0.f, k }, { 6.f, 0.f, k }, grille);
                 }
                 for (int32 i = 0; i < nb; ++i) {
                         NkVec4f couleur = objets[i].guichet ? NkVec4f{ 0.95f, 0.60f, 0.20f, 1.f }
                                                                                                 : NkVec4f{ 0.80f, 0.70f, 0.40f, 1.f };
                         if (i == cible) couleur = { 1.f, 1.f, 1.f, 1.f };
                         if (i == tenu) couleur = { 1.f, 0.30f, 0.30f, 1.f };
-                        DessinerBoite(r2d, vue, deca, p, objets[i], couleur);
+                        if (rapide)
+                                DessinerBoiteRapide(r2d, oeilPret, p, objets[i], couleur, niveau >= 2);
+                        else
+                                DessinerBoite(r2d, vue, deca, p, objets[i], couleur);
                 }
-                if (ticket != nullptr) DessinerBoite(r2d, vue, deca, p, *ticket, { 1.f, 0.95f, 0.30f, 1.f });
+                if (ticket != nullptr) {
+                        if (rapide)
+                                DessinerBoiteRapide(r2d, oeilPret, p, *ticket, { 1.f, 0.95f, 0.30f, 1.f }, niveau >= 2);
+                        else
+                                DessinerBoite(r2d, vue, deca, p, *ticket, { 1.f, 0.95f, 0.30f, 1.f });
+                }
 
                 // L'avancement du parcours : un carré par étape, plein quand l'étape est faite.
                 for (int32 k = 0; k < nbEtapes; ++k) {
@@ -463,10 +609,31 @@ namespace {
                 Ajouter(dest, max, chiffres + i);
         }
 
+        // Les dimensions du panneau (en metres) et sa distance a la personne debout a la station : fixees ici,
+        // utilisees pour le dessin ET pour le calcul de la taille angulaire des lettres.
+        constexpr float32 kPanneauDemiLargeur = 1.0f;
+        constexpr float32 kPanneauBas = 1.65f;
+        constexpr float32 kPanneauHaut = 2.35f;
+        constexpr float32 kPanneauDistance = 2.0f;
+
+        // Arc tangente (radians) sans bibliotheque standard : reduction par deux demi-angles puis serie.
+        float32 ArcTan(float32 x) {
+                const bool negatif = x < 0.f;
+                if (negatif) x = -x;
+                const bool inverse = x > 1.f;
+                if (inverse) x = 1.f / x;
+                x = x / (1.f + Racine(1.f + x * x));
+                x = x / (1.f + Racine(1.f + x * x));
+                const float32 x2 = x * x;
+                float32 r = 4.f * x * (1.f - x2 / 3.f + x2 * x2 / 5.f - x2 * x2 * x2 / 7.f);
+                if (inverse) r = 1.5707963f - r;
+                return negatif ? -r : r;
+        }
+
         void DessinerPanneau(NkRender2D *r2d, NkTextRenderer *texte, NkFontHandle police, const nkxr::NkXrView &vue,
                                              const NkVec3f &deca, const Panneau &p, const char *const *lignes) {
-                const NkVec3f hautGauche = { deca.x - 1.0f, 2.35f, deca.z - 2.0f };
-                const NkVec3f basDroit = { deca.x + 1.0f, 1.65f, deca.z - 2.0f };
+                const NkVec3f hautGauche = { deca.x - kPanneauDemiLargeur, kPanneauHaut, deca.z - kPanneauDistance };
+                const NkVec3f basDroit = { deca.x + kPanneauDemiLargeur, kPanneauBas, deca.z - kPanneauDistance };
                 const NkVec3f a = VersOeil(vue, deca, hautGauche), b = VersOeil(vue, deca, basDroit);
                 if (a.z > -kProche || b.z > -kProche) return;
                 const NkVec2f pa = Projeter(vue, p, a), pb = Projeter(vue, p, b);
@@ -483,12 +650,37 @@ namespace {
                 }
         }
 
+        // La taille du panneau et d'une lettre, vue depuis la station : angle = 2 x arctan(taille / (2 x distance)).
+        // La taille du texte est le quart de la hauteur du panneau (voir DessinerPanneau) ; la hauteur d'une majuscule
+        // est estimee a 0,7 de cette taille (HYPOTHESE typographique : a verifier sur une capture d'ecran).
+        void DecrirePanneau(float32 pxParDegre) {
+                const float32 radEnDeg = 57.29578f;
+                const float32 largeur = 2.f * kPanneauDemiLargeur;
+                const float32 hauteur = kPanneauHaut - kPanneauBas;
+                const float32 distance = kPanneauDistance;
+                const float32 angleLargeur = 2.f * ArcTan(largeur * 0.5f / distance) * radEnDeg;
+                const float32 angleHauteur = 2.f * ArcTan(hauteur * 0.5f / distance) * radEnDeg;
+                const float32 lettre = 0.7f * (hauteur / 4.f);
+                const float32 angleLettre = 2.f * ArcTan(lettre * 0.5f / distance) * radEnDeg;
+                logger.Infof("[MonProjetVR] panneau : %.2f m x %.2f m a %.2f m = %.1f x %.1f deg ; lettre estimee %.3f m = %.2f deg = %.1f px\n",
+                                         (double)largeur, (double)hauteur, (double)distance, (double)angleLargeur, (double)angleHauteur,
+                                         (double)lettre, (double)angleLettre, (double)(angleLettre * pxParDegre));
+        }
+
         uint64 LireImages(const NkEntryState &state) {
                 for (usize i = 0; i + 1 < state.args.Size(); ++i) {
                         uint64 n = 0;
                         if (state.args[i] == "--images" && state.args[i + 1].ToUInt64(n)) return n;
                 }
                 return 0;
+        }
+
+        uint64 LireOption(const NkEntryState &state, const char *nom, uint64 defaut) {
+                for (usize i = 0; i + 1 < state.args.Size(); ++i) {
+                        uint64 n = 0;
+                        if (state.args[i] == nom && state.args[i + 1].ToUInt64(n)) return n;
+                }
+                return defaut;
         }
 
         bool OptionPresente(const NkEntryState &state, const char *nom) {
@@ -518,6 +710,13 @@ int nkmain(const NkEntryState &state) {
         const bool modeMesure = EstModeMesure(state);
         const bool sansPrediction = OptionPresente(state, "--sans-prediction");
         const bool mesurePose = sansPrediction || OptionPresente(state, "--pose");
+        const bool modeMono = OptionPresente(state, "--mono");
+        int32 niveauOptim = (int32)LireOption(state, "--optim", 2);
+        if (niveauOptim > 2) niveauOptim = 2;
+        int32 charge = (int32)LireOption(state, "--charge", 1);
+        if (charge < 1) charge = 1;
+        if (charge > 16) charge = 16;
+        const uint32 nbOeilsDessines = modeMono ? 1u : (uint32)nkxr::NK_XR_EYE_COUNT;
         uint64 imagesMax = LireImages(state);
         if (modeMesure && imagesMax < 600) imagesMax = 600;
 
@@ -571,6 +770,9 @@ int nkmain(const NkEntryState &state) {
                 logger.Infof("[MonProjetVR] MODE MESURE : vsync desactivee, %llu images, NkChrono actif\n",
                                  (unsigned long long)imagesMax);
         }
+
+        logger.Infof("[MonProjetVR] CONFIG : %s, charge %d, optimisation niveau %d\n",
+                                 modeMono ? "mono (un oeil)" : "stereo (deux yeux)", (int)charge, (int)niveauOptim);
 
         // Les objets, lus depuis le fichier texte.
         Objet objets[kObjetsMax];
@@ -643,8 +845,8 @@ int nkmain(const NkEntryState &state) {
 
         // Les mesures de temps d'image.
         constexpr uint64 kEchauffement = 60;   // les premières images (démarrage) ne comptent pas
-        NkChrono chronoImage, chronoAttente, chronoDessin;
-        Mesure mesureImage, mesureAttente, mesureDessin;
+        NkChrono chronoImage, chronoAttente, chronoDessin, chronoSection;
+        Mesure mesureImage(0.01), mesureAttente(0.002), mesureDessin(0.002), mesureScene(0.002), mesurePanneau(0.002);
         NkChrono chronoLocalise;
         Mesure mesureLocalise, ecartAngle, ecartPosition;   // LocateViews (ms) ; ecart pose predite / non predite (deg, mm)
 
@@ -814,6 +1016,15 @@ int nkmain(const NkEntryState &state) {
                                 vuesPretes = true;
                                 if (ecartVoulu <= 0.f) {
                                         ecartVoulu = EcartYeux(vues);
+                                        {
+                                                const float32 fovH = (vues[0].fov.angleRight - vues[0].fov.angleLeft) * 57.29578f;
+                                                const float32 fovV = (vues[0].fov.angleUp - vues[0].fov.angleDown) * 57.29578f;
+                                                const float32 pxParDegre = fovH > 0.f ? panneaux[0].l / fovH : 0.f;
+                                                logger.Infof("[MonProjetVR] champ de vision d'un oeil : %.1f x %.1f deg ; image d'un oeil %.0f x %.0f px ; %.2f px par degre\n",
+                                                                         (double)fovH, (double)fovV, (double)panneaux[0].l, (double)panneaux[0].h,
+                                                                         (double)pxParDegre);
+                                                DecrirePanneau(pxParDegre);
+                                        }
                                         logger.Infof("[MonProjetVR] ecart des yeux du simulateur : %.1f mm (I / K pour le regler)\n",
                                                                  (double)(ecartVoulu * 1000.f));
                                 } else {
@@ -891,22 +1102,34 @@ int nkmain(const NkEntryState &state) {
                 }
                 const char *lignes[3] = { "CENTRE DE SANTE", etat, detail };
 
+                float64 msScene = 0.0, msPanneau = 0.0;
                 (void)chronoDessin.Reset();
                 if (rEcran->BeginFrame()) {
                         if (auto *r2d = rEcran->GetRender2D()) {
-                                for (uint32 oeil = 0; oeil < nkxr::NK_XR_EYE_COUNT; ++oeil) {
-                                        if (vuesOk)
-                                                DessinerOeil(r2d, vues[oeil], decalage, panneaux[oeil], objets, nbObjets, cible, tenu,
-                                                                         ticketEnMain ? &objetTicket : nullptr, etape, nbEtapes);
-                                        if (vuesOk && texte != nullptr)
+                                for (uint32 oeil = 0; oeil < nbOeilsDessines; ++oeil) {
+                                        if (vuesOk) {
+                                                (void)chronoSection.Reset();
+                                                for (int32 c = 0; c < charge; ++c)
+                                                        DessinerOeil(r2d, vues[oeil], decalage, panneaux[oeil], objets, nbObjets, cible, tenu,
+                                                                                 ticketEnMain ? &objetTicket : nullptr, etape, nbEtapes, niveauOptim);
+                                                msScene += chronoSection.Elapsed().milliseconds;
+                                        }
+                                        if (vuesOk && texte != nullptr) {
+                                                (void)chronoSection.Reset();
                                                 DessinerPanneau(r2d, texte, police, vues[oeil], decalage, panneaux[oeil], lignes);
-                                        else
+                                                msPanneau += chronoSection.Elapsed().milliseconds;
+                                        } else {
                                                 r2d->FillRect({ panneaux[oeil].x, panneaux[oeil].y, panneaux[oeil].l, panneaux[oeil].h },
                                                                           { 0.2f, 0.05f, 0.05f, 1.f });
+                                        }
                                 }
                         }
                         // Fin de la préparation du dessin (avant la présentation à l'écran).
-                        if (image >= kEchauffement) mesureDessin.Ajouter(chronoDessin.Elapsed().milliseconds);
+                        if (image >= kEchauffement) {
+                                mesureDessin.Ajouter(chronoDessin.Elapsed().milliseconds);
+                                mesureScene.Ajouter(msScene);
+                                mesurePanneau.Ajouter(msPanneau);
+                        }
                         rEcran->Present(); // Present AVANT EndFrame : Present soumet l'image
                         rEcran->EndFrame();
                 }
@@ -919,11 +1142,18 @@ int nkmain(const NkEntryState &state) {
 
                 ++image;
                 if (image > kEchauffement && image % 3000 == 0)
-                        AfficherMesures("intermediaire", mesureImage, mesureAttente, mesureDessin);
+                        AfficherMesures("intermediaire", mesureImage, mesureAttente, mesureDessin, mesureScene, mesurePanneau);
                 if (imagesMax != 0 && image >= imagesMax) tourne = false;
         }
 
-        AfficherMesures("finale", mesureImage, mesureAttente, mesureDessin);
+        AfficherMesures("finale", mesureImage, mesureAttente, mesureDessin, mesureScene, mesurePanneau);
+        logger.Infof("[MonProjetVR] RESULTAT;%s;charge=%d;optim=%d;images=%llu;image_moy=%.4f;image_med=%.4f;image_p95=%.4f;"
+                                 "dessin_moy=%.5f;dessin_med=%.5f;dessin_p95=%.5f;scene=%.5f;panneau=%.5f;lignes_par_image=%.1f\n",
+                                 modeMono ? "mono" : "stereo", (int)charge, (int)niveauOptim, (unsigned long long)mesureImage.n,
+                                 (double)mesureImage.Moyenne(), (double)mesureImage.Centile(0.5), (double)mesureImage.Centile(0.95),
+                                 (double)mesureDessin.Moyenne(), (double)mesureDessin.Centile(0.5), (double)mesureDessin.Centile(0.95),
+                                 (double)mesureScene.Moyenne(), (double)mesurePanneau.Moyenne(),
+                                 (double)gLignes / (double)(image > 0 ? image : 1));
         logger.Infof("[MonProjetVR] POSE : prediction %s ; LocateViews %.4f ms en moyenne (max %.4f) sur %llu appels\n",
                                  sansPrediction ? "INACTIVE" : "ACTIVE", (double)mesureLocalise.Moyenne(), (double)mesureLocalise.maxi,
                                  (unsigned long long)mesureLocalise.n);
