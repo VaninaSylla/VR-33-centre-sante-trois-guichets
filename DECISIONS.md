@@ -78,3 +78,15 @@ Facile à écrire et à relire, sans bibliothèque. Peu extensible.
 **Choix** : option A dans main.cpp ; l'option B reste dans l'historique de la branche paolo pour la comparer.
 
 **Raison** : éviter deux moteurs audio et ne pas écraser le module d'une coéquipière. Aucune des deux versions n'a prouvé le placement du son : à confirmer avec l'équipe.
+
+## Décision 5 : optimiser en factorisant les calculs plutôt qu'en éliminant des objets (semaine 4)
+
+**Problème** : en stéréo, la scène coûte deux fois plus qu'en mono (x2,08 mesuré). Il faut réduire le coût du dessin côté processeur sans changer l'image.
+
+**Option A** : factoriser (niveau 1) : constantes de l'œil calculées une fois par image, 8 coins de boîte transformés une fois au lieu de 24.
+
+**Option B** : en plus de A, éliminer les boîtes entièrement hors du champ de vision (niveau 2).
+
+**Choix** : option A, niveau 1 par défaut (--optim 1) ; le niveau 2 reste disponible dans le programme comme essai.
+
+**Raison** : mesuré sur ma machine (voir MESURES.md) : A réduit la scène de 40,9 % (charge 1) et 44,1 % (charge 8) ; B n'apporte rien (0,0541 contre 0,0527 ms en face des objets ; 0,0143 contre 0,0147 ms de dos, plages de passages qui se recouvrent), le test d'élimination coûtant autant que ce qu'il évite. Le nombre de lignes tracées est identique (138 par image), donc l'image est la même. Limites : construction Debug, processeur seulement, scène simple.
