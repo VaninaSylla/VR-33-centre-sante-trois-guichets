@@ -18,7 +18,7 @@
 // Pose : --pose (compare la pose predite et non predite) ; --sans-prediction (utilise la pose non predite).
 // Arguments (facultatifs) : --images N ; --mesure (vsync off, 600 images min., NkChrono) ;
 //                           --objets CHEMIN ; --guichets CHEMIN ;
-//                           --mono ; --charge N (1 à 16) ; --optim 0|1|2 (défaut 2).
+//                           --mono ; --charge N (1 à 16) ; --optim 0|1|2 (défaut 1).
 // Variables : NK_XR_SIM_POSE="lacet,tangage,x,y,z" fige la tête ; NK_XR_SIM_IPD=<m> ; NK_XR_SIM_HZ ;
 //             NK_XR_SIM_LATENCY_MS ; NK_GFX_BACKEND ; NK_GPU.
 // =============================================================================
@@ -711,7 +711,7 @@ int nkmain(const NkEntryState &state) {
         const bool sansPrediction = OptionPresente(state, "--sans-prediction");
         const bool mesurePose = sansPrediction || OptionPresente(state, "--pose");
         const bool modeMono = OptionPresente(state, "--mono");
-        int32 niveauOptim = (int32)LireOption(state, "--optim", 2);
+        int32 niveauOptim = (int32)LireOption(state, "--optim", 1);
         if (niveauOptim > 2) niveauOptim = 2;
         int32 charge = (int32)LireOption(state, "--charge", 1);
         if (charge < 1) charge = 1;
