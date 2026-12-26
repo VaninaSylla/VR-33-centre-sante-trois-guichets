@@ -7,7 +7,9 @@ param(
     [int]$Images = 6000,
     [int]$Passes = 3,
     [int]$Charge = 1,
-    [string]$Exe = ".\Build\Bin\Debug-Windows\VR33\VR33.exe"
+    [string]$Exe = ".\Build\Bin\Debug-Windows\VR33\VR33.exe",
+    [string]$Pose = "0,0,0,1.7,0",   # lacet,tangage,x,y,z : 180 en lacet = on tourne le dos aux objets
+    [string]$Suffixe = ""            # ajoute au nom des fichiers CSV, par exemple -dos ou -release
 )
 
 if (-not (Test-Path $Exe)) {
@@ -15,7 +17,7 @@ if (-not (Test-Path $Exe)) {
     exit 1
 }
 
-$env:NK_XR_SIM_POSE = "0,0,0,1.7,0"      # tete figee : la scene est la meme a chaque lancement
+$env:NK_XR_SIM_POSE = $Pose      # tete figee : la scene est la meme a chaque lancement
 Remove-Item Env:NK_XR_SIM_IPD -ErrorAction SilentlyContinue
 
 $conditions = @(
@@ -81,9 +83,9 @@ $resume = foreach ($g in ($resultats | Group-Object condition)) {
 $resume | Format-Table -AutoSize
 
 New-Item -ItemType Directory -Force docs | Out-Null
-$resultats | Export-Csv -Path "docs\mesures-jalon4.csv" -NoTypeInformation -Delimiter ";" -Encoding UTF8
-$resume | Export-Csv -Path "docs\mesures-jalon4-resume.csv" -NoTypeInformation -Delimiter ";" -Encoding UTF8
-Write-Host "Fichiers ecrits : docs\mesures-jalon4.csv et docs\mesures-jalon4-resume.csv"
+$resultats | Export-Csv -Path ("docs\mesures-jalon4" + $Suffixe + ".csv") -NoTypeInformation -Delimiter ";" -Encoding UTF8
+$resume | Export-Csv -Path ("docs\mesures-jalon4" + $Suffixe + "-resume.csv") -NoTypeInformation -Delimiter ";" -Encoding UTF8
+Write-Host ("Fichiers ecrits : docs\mesures-jalon4" + $Suffixe + ".csv et docs\mesures-jalon4" + $Suffixe + "-resume.csv")
 
 $monoAvant = $resume | Where-Object { $_.condition -eq "mono-avant" }
 $stereoAvant = $resume | Where-Object { $_.condition -eq "stereo-avant" }
@@ -102,3 +104,9 @@ foreach ($champ in @("scene_ms", "dessin_ms")) {
 if ($stereoAvant -and $stereoApres) {
     Write-Host ("Lignes tracees par image : {0} avant, {1} apres (doit etre identique : meme image)" -f $stereoAvant.lignes, $stereoApres.lignes)
 }
+$stereoEtape1 = $resume | Where-Object { $_.condition -eq "stereo-etape1" }
+if ($stereoEtape1 -and $stereoApres -and $stereoEtape1.scene_ms -gt 0) {
+    $gainElag = [math]::Round(100 * ($stereoEtape1.scene_ms - $stereoApres.scene_ms) / $stereoEtape1.scene_ms, 1)
+    Write-Host ("Elagage (niveau 2 contre niveau 1) [scene_ms] : {0} ms (niveau 1), {1} ms (niveau 2) : gain de {2} %" -f $stereoEtape1.scene_ms, $stereoApres.scene_ms, $gainElag)
+}
+Write-Host ("Pose de la tete : {0} ; images par lancement : {1} ; charge : {2} ; passes : {3}" -f $Pose, $Images, $Charge, $Passes)

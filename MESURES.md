@@ -84,3 +84,43 @@ Essai du 20/12/2026 : voir la section « Prédiction de pose » plus bas.
 - Prédiction inactive (pose demandée une période d'affichage plus tôt, supposée proche de « maintenant ») : 3540 images, 6,950 ms par image (max 38,135), 143,9 images/s ; LocateViews 0,0027 ms (max 0,3871) ; écart pose prédite / non prédite : 0,1573 deg en moyenne (max 5,9369), 0,029 mm en moyenne (max 3,259).
 - Ce que cela montre : quand la tête bouge, la pose prédite et la pose non prédite diffèrent de 0,16 deg en moyenne ; l'appel à LocateViews coûte environ 0,003 ms, négligeable devant 6,94 ms ; la cadence est la même (144,0 et 143,9 images/s).
 - Limites : les mouvements de souris ne sont pas les mêmes dans les deux essais (le premier sans mouvement de tête) ; le pic de 38,135 ms de l'essai inactif n'est pas expliqué et n'est pas attribué à la prédiction ; l'instant « non prédit » est une supposition ; angle calculé par l'approximation des petits angles ; aucun casque, confort non évalué. À refaire avec un mouvement de souris comparable dans les deux essais.
+
+## Coût de la stéréo, avant / après optimisation (Paolo, 25/12/2026)
+- Machine : i5-11400H, RTX 3050 Laptop (Vulkan), 16 Go, Windows, branchée sur secteur, OBS fermé. Construction Debug (jenga build, Jenga 2.12.1, clang-mingw). Simulateur NKXR, fenêtre 960x480 (480x480 par œil, champ de vision 70x70 degrés).
+- Méthode : outils\mesurer.ps1 lance VR33.exe --mesure (vsync désactivée) avec la tête figée (NK_XR_SIM_POSE="0,0,0,1.7,0" : la scène est la même à chaque lancement), 3 passages par condition, conditions alternées. Chaque lancement : 6000 images dont 60 d'échauffement non comptées (charge 1) ; 3000 images avec la scène dessinée 8 fois par œil (charge 8, pour amplifier le signal). Le temps est lu avec NkChrono autour des appels de dessin (processeur seulement).
+- Code mesuré : le code d'origine (9fac1ac) est conservé dans le même programme (--optim 0) ; la version optimisée (07ee0f9) est --optim 1 (constantes de l'œil calculées une fois par image, 8 coins de boîte transformés une fois au lieu de 24) et --optim 2 (en plus, élimination des boîtes hors champ). --mono dessine un seul œil.
+- Fichiers bruts : docs\mesures-jalon4-charge1.csv et docs\mesures-jalon4-charge8.csv (un résumé par condition dans les fichiers -resume).
+
+### Résultats, charge 1 (moyenne des 3 passages ; entre parenthèses : minimum à maximum)
+| Condition | Scène (ms) | Préparation du dessin (ms) | Lignes par image | Temps d'image (ms) |
+|---|---|---|---|---|
+| mono, code d'origine | 0,0429 (0,0422 à 0,0436) | 0,1057 (0,1018 à 0,1105) | 69 | 6,942 |
+| stéréo, code d'origine | 0,0891 (0,0886 à 0,0897) | 0,1670 (0,1664 à 0,1681) | 138 | 6,943 |
+| stéréo, niveau 1 | 0,0527 (0,0524 à 0,0530) | 0,1301 (0,1283 à 0,1318) | 138 | 6,943 |
+| stéréo, niveau 2 | 0,0541 (0,0540 à 0,0541) | 0,1329 (0,1312 à 0,1358) | 138 | 6,942 |
+| mono, niveau 2 | 0,0277 (0,0276 à 0,0278) | 0,0887 (0,0884 à 0,0890) | 69 | 6,942 |
+
+### Résultats, charge 8
+| Condition | Scène (ms) | Préparation du dessin (ms) | Lignes par image | Temps d'image (ms) |
+|---|---|---|---|---|
+| mono, code d'origine | 0,3038 (0,3016 à 0,3073) | 0,3656 (0,3620 à 0,3718) | 552 | 6,943 |
+| stéréo, code d'origine | 0,6040 (0,5939 à 0,6099) | 0,6792 (0,6664 à 0,6877) | 1104 | 6,943 |
+| stéréo, niveau 1 | 0,3379 (0,3342 à 0,3429) | 0,4111 (0,4062 à 0,4182) | 1104 | 6,943 |
+| stéréo, niveau 2 | 0,3422 (0,3392 à 0,3452) | 0,4145 (0,4097 à 0,4200) | 1104 | 6,943 |
+| mono, niveau 2 | 0,1791 (0,1748 à 0,1816) | 0,2458 (0,2339 à 0,2524) | 552 | 6,943 |
+
+### Ce que cela montre
+- Coût de la stéréo (code d'origine, temps de la scène) : +0,0462 ms, soit x2,08 en charge 1 ; +0,3002 ms, soit x1,99 en charge 8. La scène coûte deux fois plus avec deux yeux : chaque œil redessine tout (69 lignes par œil, 138 en stéréo). Sur la préparation du dessin entière le rapport est plus faible (x1,58 puis x1,86) car une part fixe (effacement, panneau de texte) ne double pas.
+- Part du budget d'une image (6,94 ms à 144 images par seconde) : la préparation du dessin en stéréo représente 2,4 % de la période avant optimisation (0,167 ms) et 1,9 % après (0,1329 ms) ; avec la scène dessinée 8 fois : 9,8 % avant (0,6792 ms) et 6,0 % après (0,4145 ms).
+- Le temps d'image total ne distingue ni mono ni stéréo (6,942 à 6,943 ms dans toutes les conditions) : la cadence est plafonnée à environ 144 images par seconde même avec la vsync désactivée. Seule la mesure côté processeur du dessin est donc sensible.
+- Optimisation (stéréo, code d'origine contre niveau 2) : scène -39,3 % en charge 1 (0,0891 à 0,0541 ms) et -43,3 % en charge 8 (0,6040 à 0,3422 ms) ; préparation du dessin entière -20,4 % puis -39,0 %. Par ligne tracée : environ 0,65 microseconde avant, 0,39 après.
+- Même image : le nombre de lignes tracées par image est identique avant et après (138 et 1104).
+- L'optimisation ne supprime pas le facteur deux de la stéréo : après optimisation, la scène coûte encore x1,95 (charge 1) et x1,91 (charge 8) du mono, car chaque œil a sa propre projection.
+- Le gain vient du niveau 1 (calculs partagés). Le niveau 2 (élimination des boîtes hors champ) n'apporte rien dans cette scène : il est un peu plus lent que le niveau 1 (+2,7 % en charge 1, écart supérieur à la dispersion entre passages ; +1,3 % en charge 8, du même ordre que cette dispersion), car la tête fixe regarde les cinq objets, tous visibles. L'effet de l'élimination quand on tourne le dos aux objets n'est pas mesuré dans cette section.
+
+### Limites
+- Mesure côté processeur uniquement : le temps du processeur graphique n'est pas mesuré.
+- Construction Debug : les gains pourraient différer en Release (non mesuré dans cette section).
+- Scène très simple (5 objets, une grille), tête figée face aux objets ; la charge 8 est artificielle (elle répète la même scène) et ne représente pas une scène plus riche.
+- Un seul ordinateur, un seul jour ; 3 passages par condition, avec un écart entre passages de 0,2 % à 8 % selon la condition (minimum à maximum dans les tableaux).
+- Un essai préliminaire de 600 images, 1 passage, a donné des valeurs cohérentes (gain de 39,8 % sur la scène) ; il n'est pas utilisé dans les tableaux.
