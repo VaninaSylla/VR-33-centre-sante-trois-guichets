@@ -67,18 +67,6 @@ Facile à écrire et à relire, sans bibliothèque. Peu extensible.
 
 **Raison** : éviter deux moteurs audio et ne pas écraser le module d'une coéquipière. Aucune des deux versions n'a prouvé le placement du son : à confirmer avec l'équipe.
 
-## Décision 4 : quel son d'appel garder dans main.cpp (semaine 3)
-
-**Problème** : Vanina et moi avons chacun écrit un son d'appel du numéro, et les deux versions de main.cpp se sont heurtées à la fusion.
-
-**Option A : le son du module interface (Vanina)** : un bip généré, positionné au guichet, branché dans main.cpp. Avantage : c'est son module, un seul moteur audio initialisé. Inconvénient : positions écrites dans le code, orientation de la tête non envoyée au moteur, pas de HRTF.
-
-**Option B : mon son (branche paolo, commit 9feac6f)** : accord de deux notes avec HRTF synthétique, positions lues dans objets.txt, position et orientation de la tête envoyées. Inconvénient : j'ai entendu un bip des deux côtés, le placement n'est pas démontré.
-
-**Choix** : option A dans main.cpp ; l'option B reste dans l'historique de la branche paolo pour la comparer.
-
-**Raison** : éviter deux moteurs audio et ne pas écraser le module d'une coéquipière. Aucune des deux versions n'a prouvé le placement du son : à confirmer avec l'équipe.
-
 ## Décision 5 : optimiser en factorisant les calculs plutôt qu'en éliminant des objets (semaine 4)
 
 **Problème** : en stéréo, la scène coûte deux fois plus qu'en mono (x2,08 mesuré). Il faut réduire le coût du dessin côté processeur sans changer l'image.
