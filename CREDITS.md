@@ -26,3 +26,4 @@ Tout ce que l'équipe n'a pas fait elle-même, avec sa source.
 - Paolo, 16/12/2026 : correction BOM et avertissements, notes de mesures, code du panneau de src/main.cpp .
 
 
+- Claude (Anthropic) : script outils/verifier_objets.ps1 (controle du tableau des objets), lu par Iris. 
