@@ -77,7 +77,7 @@ Voir `MESURES.md` pour le détail machine/méthode/date.
 ## Mesure complémentaire du son gauche / droite sans casque (23/12/2026)
 - `VR33.exe --mesure-son` (tampon stéréo NKAudio, `RenderToBuffer` 256 trames x
   40 blocs, écoute au départ) : accueil plus fort à gauche (0,0804 / 0,0200) et
-  consultation plus fort à droite (0,0000 / 0,0932).
+  consultation plus fort à droite (0,0000 / 0,0929).
 - Constat : la spatialisation place l'appel du côté du guichet concerné ; mesure
   en simulateur, sans HRTF/binaural de casque. Détail dans `MESURES.md`.
 - Taille des lettres sur capture et coût de la stéréo avant/après optimisation :
