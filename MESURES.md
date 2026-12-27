@@ -132,3 +132,21 @@ Essai du 20/12/2026 : voir la section « Prédiction de pose » plus bas.
 - Explication probable, non mesurée séparément : dans mon code, le test d'élimination est fait après la transformation des 8 coins ; il n'évite donc que les 12 appels de tracé de la boîte, qui sortaient déjà immédiatement quand les points sont derrière l'œil. Le test coûte autant que ce qu'il évite. Même sans rien à dessiner, la scène coûte encore 0,0143 ms en stéréo : c'est le coût fixe des transformations de la grille et des coins.
 - Gain du niveau 1 seul (le niveau retenu), par rapport au code d'origine : scène -40,9 % en charge 1 (0,0891 à 0,0527 ms) et -44,1 % en charge 8 (0,6040 à 0,3379 ms) ; préparation du dessin entière -22,1 % et -39,5 %. Elle représente alors 1,9 % (charge 1) et 5,9 % (charge 8) de la période d'une image de 6,94 ms.
 - Conclusion : le niveau 1 est retenu comme optimisation ; le niveau 2 reste dans le programme (option --optim 2) comme essai sans gain.
+
+## Coût de la stéréo et optimisation en Release (Paolo, 27/12/2026)
+- Machine : i5-11400H, RTX 3050 Laptop (Vulkan), 16 Go, Windows, sur secteur, OBS fermé. Construction Release (jenga build --config Release).
+- Méthode : outils\mesurer.ps1, tête figée (0,0,0,1.7,0), 3 passages par condition ; 6000 images (charge 1) ou 3000 images (charge 8). NK_LOG_CONSOLE=1 pour que le script lise le résultat. Processeur seulement.
+
+| Scène, ms : moyenne (min à max) | Charge 1 | Charge 8 |
+|---|---|---|
+| mono, code d'origine | 0,0215 (0,0207 à 0,0229) | 0,1527 (0,1487 à 0,1575) |
+| stéréo, code d'origine | 0,0395 (0,0390 à 0,0398) | 0,2861 (0,2843 à 0,2892) |
+| stéréo, niveau 1 | 0,0254 (0,0248 à 0,0263) | 0,1695 (0,1689 à 0,1698) |
+| stéréo, niveau 2 | 0,0260 (0,0257 à 0,0266) | 0,1731 (0,1726 à 0,1736) |
+| mono, niveau 2 | 0,0147 (0,0144 à 0,0152) | 0,0939 (0,0931 à 0,0952) |
+
+- Coût de la stéréo (code d'origine) : x1,84 (charge 1), x1,87 (charge 8).
+- Gain du niveau 1 sur la scène : -35,7 % (charge 1), -40,8 % (charge 8) ; sur la préparation du dessin entière : -14,9 % (0,0818 à 0,0696 ms) et -35,9 % (0,3291 à 0,2111 ms).
+- Le niveau 2 est un peu plus lent que le niveau 1 (charge 8 : plages séparées ; charge 1 : plages qui se recouvrent). Le choix du niveau 1 est confirmé.
+- Même nombre de lignes avant et après (138 et 1104).
+- Comparaison avec Debug : en stéréo, code d'origine, la scène est environ 2,3 fois (charge 1) et 2,1 fois (charge 8) plus rapide en Release.

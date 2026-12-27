@@ -19,6 +19,7 @@ if (-not (Test-Path $Exe)) {
 
 $env:NK_XR_SIM_POSE = $Pose      # tete figee : la scene est la meme a chaque lancement
 Remove-Item Env:NK_XR_SIM_IPD -ErrorAction SilentlyContinue
+$env:NK_LOG_CONSOLE = "1"
 
 $conditions = @(
     @{ nom = "mono-avant";    args = @("--mono", "--optim", "0") },
