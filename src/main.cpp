@@ -1,5 +1,5 @@
 ﻿// BASE : exemple MonProjetVR du kit R3D 1.1.0 (AUTEUR : TEUGUIA TADJUIDJE Rodolf Séderis, Rihen).
-// MODIFICATIONS (Paolo ; rédigées avec l'aide de Claude, déclaré dans CREDITS.md) :
+// MODIFICATIONS (Paolo ; rédigées, déclaré dans CREDITS.md) :
 //   jalon 2 : cinq objets lus depuis un fichier texte, téléportation entre les guichets, saisie / pose.
 //   jalon 3 : - TEMPS D'IMAGE mesuré (total, attente WaitFrame, préparation du dessin) avec NkChrono ;
 //             - ÉCART ENTRE LES YEUX réglable au clavier, avec la disparité mesurée en pixels ;

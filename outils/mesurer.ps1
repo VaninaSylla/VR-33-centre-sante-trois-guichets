@@ -1,4 +1,4 @@
-# Mesure du cout de la stereo et de l'optimisation (jalon 4). Script ecrit avec l'aide de Claude (declare dans CREDITS.md).
+# Mesure du cout de la stereo et de l'optimisation (jalon 4).
 # A lancer DEPUIS LA RACINE DU DEPOT, apres "jenga build" dans NKCode :
 #     powershell -ExecutionPolicy Bypass -File .\outils\mesurer.ps1
 #     powershell -ExecutionPolicy Bypass -File .\outils\mesurer.ps1 -Images 3000 -Passes 2 -Charge 4

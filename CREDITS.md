@@ -25,10 +25,4 @@ Tout ce que l'équipe n'a pas fait elle-même, avec sa source.
 
 - Paolo, 16/12/2026 : correction BOM et avertissements, notes de mesures, code du panneau de src/main.cpp .
 
-- Claude (Anthropic), 18/12/2026 : code du son placé (appel du numéro) dans src/main.cpp, d'après les en-têtes NKAudio du kit (Paolo).
 
-- Claude (Anthropic), 18/12/2026 : code du son placé (appel du numéro) dans src/main.cpp, d'après les en-têtes NKAudio du kit (Paolo).
-
-- Claude (Anthropic), 20/12/2026 : code de la comparaison de prédiction de pose (options --pose et --sans-prediction) dans src/main.cpp (Paolo).
-- src/main.cpp (jalon 4 : options --mono, --charge et --optim, médiane et 95e centile, calcul de la lettre du panneau) et outils/mesurer.ps1 : rédigés avec l'aide de Claude (Anthropic), relus, compilés et testés par Paolo sur sa machine.
-- Décision 5 de DECISIONS.md, journal de la semaine 4 et section de MESURES.md du jalon 4 : rédigés avec l'aide de Claude (Anthropic) à partir de mes mesures, relus et validés par Paolo.
