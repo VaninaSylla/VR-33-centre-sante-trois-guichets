@@ -159,3 +159,10 @@ Essai du 20/12/2026 : voir la section « Prédiction de pose » plus bas.
 - L'estimation du journal (0,122 m, 24 px) était trop haute : elle supposait une majuscule de 0,7 em et convertissait avec la moyenne de 6,86 px par degré, plus forte que la valeur au centre de l'image (environ 6,0).
 - Choix : position et taille conservées, le texte étant lisible sur la capture (jugement visuel). Pour garder le même angle à une distance d, la hauteur de majuscule est h = 2 x d x tan(angle / 2).
 - Limite : lecture sur écran avec le simulateur, pas dans un casque.
+
+## Mesure du son gauche / droite (Vanina, 23/12/2026)
+- Machine : i7-13620H, RTX 4050 Laptop, 15,7 Go, Windows. Méthode : `VR33.exe --mesure-son` (mode ajouté dans `src/interface/interface.cpp`), moteur NKAudio rendu hors temps réel avec `RenderToBuffer` (256 trames x 40 blocs), écoute placée au départ `(0; 1,60; 0)` regardant vers `-Z`. Ce mode re-mesure le son de la version fusionnée du module interface.
+- Source accueil `(-1,70; 1,10; -0,90)` : RMS gauche 0,0804 / RMS droite 0,0200 -> plus fort à gauche.
+- Source consultation `(1,70; 1,10; 0,00)` : RMS gauche 0,0000 / RMS droite 0,0932 -> plus fort à droite.
+- Constat : la spatialisation place bien l'appel du côté du guichet concerné.
+- Limite : mesure en tampon stéréo du moteur (pas de HRTF/binaural casque), sans casque VR disponible. Une mesure sur casque OpenXR reste à faire.

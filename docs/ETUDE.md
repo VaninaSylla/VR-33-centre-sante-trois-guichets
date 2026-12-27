@@ -74,6 +74,15 @@ Voir `MESURES.md` pour le détail machine/méthode/date.
   dès qu'un casque OpenXR sera disponible, refaire une séance avec
   `NK_XR_BACKEND=openxr` et le signaler séparément dans `MESURES.md`.
 
+## Mesure complémentaire du son gauche / droite sans casque (23/12/2026)
+- `VR33.exe --mesure-son` (tampon stéréo NKAudio, `RenderToBuffer` 256 trames x
+  40 blocs, écoute au départ) : accueil plus fort à gauche (0,0804 / 0,0200) et
+  consultation plus fort à droite (0,0000 / 0,0932).
+- Constat : la spatialisation place l'appel du côté du guichet concerné ; mesure
+  en simulateur, sans HRTF/binaural de casque. Détail dans `MESURES.md`.
+- Taille des lettres sur capture et coût de la stéréo avant/après optimisation :
+  sections jalon 4 de Paolo dans `MESURES.md`.
+
 ## Ce qui reste à faire
 - Refaire la mesure technique sur la machine de chaque membre avec la même
   méthode (`--mesure`, sans vsync) et compléter la table de `MESURES.md`.
