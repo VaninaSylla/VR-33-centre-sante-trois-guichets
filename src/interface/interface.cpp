@@ -130,6 +130,54 @@ void ArreterAppel() {
     appelEnCours = audio::AUDIO_HANDLE_INVALID;
 }
 
+void MesurerSonGaucheDroite() {
+    if (!AssurerAudio())
+        return;
+    audio::AudioEngine &moteur = audio::AudioEngine::Instance();
+    moteur.SetListenerPosition(0.0f, 1.60f, 0.0f);
+    moteur.SetListenerOrientation(0.0f, 0.0f, -1.0f, 0.0f, 1.0f, 0.0f);
+
+    const EtapeInterface cas[2] = { EtapeInterface::Accueil, EtapeInterface::Consultation };
+    for (int32 c = 0; c < 2; ++c) {
+        const Position3 p = positionSonGuichet(cas[c]);
+        audio::VoiceParams parametres;
+        parametres.bus = "Master";
+        parametres.volume = 1.0f;
+        parametres.source3d.position[0] = p.x;
+        parametres.source3d.position[1] = p.y;
+        parametres.source3d.position[2] = p.z;
+        parametres.source3d.positional = true;
+        parametres.source3d.minDistance = 1.0f;
+        parametres.source3d.maxDistance = 12.0f;
+
+        phaseAppel = 0.0f;
+        const audio::AudioHandle h = moteur.PlayProcedural(
+            [](float32 *tampon, int32 trames, int32 canaux) { GenererAppel(tampon, trames, canaux); },
+            parametres);
+        float32 tampon[512];
+        float64 gauche = 0.0;
+        float64 droite = 0.0;
+        int32 blocs = 0;
+        for (int32 i = 0; i < 40; ++i) {
+            moteur.RenderToBuffer(tampon, 256, 2);
+            for (int32 t = 0; t < 256; ++t) {
+                gauche += (float64)tampon[t * 2] * (float64)tampon[t * 2];
+                droite += (float64)tampon[t * 2 + 1] * (float64)tampon[t * 2 + 1];
+            }
+            ++blocs;
+        }
+        moteur.Stop(h);
+        const float64 n = (float64)blocs * 256.0;
+        const float64 rmsG = sqrt(gauche / n);
+        const float64 rmsD = sqrt(droite / n);
+        const char *nom = nomGuichetPourEtape(cas[c]);
+        if (rmsG > rmsD)
+            printf("[MonProjetVR] SON mesure %s (x=%.2f) : gauche %.4f / droite %.4f -> plus fort a gauche\n", nom, (double)p.x, (double)rmsG, (double)rmsD);
+        else
+            printf("[MonProjetVR] SON mesure %s (x=%.2f) : gauche %.4f / droite %.4f -> plus fort a droite\n", nom, (double)p.x, (double)rmsG, (double)rmsD);
+    }
+}
+
 ChronoEtapes::ChronoEtapes()
     : debutSec(-1.0), dernierSec(-1.0),
       tempsParEtape{0.0, 0.0, 0.0, 0.0}, etapesFaites(0) {}

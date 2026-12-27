@@ -132,6 +132,8 @@ void JouerAppelGuichet(EtapeInterface e, int numeroTicket);
 
 void ArreterAppel();
 
+void MesurerSonGaucheDroite();
+
 struct ChronoEtapes {
     double debutSec;
     double dernierSec;

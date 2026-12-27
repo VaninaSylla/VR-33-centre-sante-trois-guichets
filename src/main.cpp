@@ -18,7 +18,8 @@
 // Pose : --pose (compare la pose predite et non predite) ; --sans-prediction (utilise la pose non predite).
 // Arguments (facultatifs) : --images N ; --mesure (vsync off, 600 images min., NkChrono) ;
 //                           --objets CHEMIN ; --guichets CHEMIN ;
-//                           --mono ; --charge N (1 à 16) ; --optim 0|1|2 (défaut 1).
+//                           --mono ; --charge N (1 à 16) ; --optim 0|1|2 (défaut 1) ;
+//                           --mesure-son (niveau gauche/droite de l'appel, sans casque).
 // Variables : NK_XR_SIM_POSE="lacet,tangage,x,y,z" fige la tête ; NK_XR_SIM_IPD=<m> ; NK_XR_SIM_HZ ;
 //             NK_XR_SIM_LATENCY_MS ; NK_GFX_BACKEND ; NK_GPU.
 // =============================================================================
@@ -704,9 +705,20 @@ namespace {
                 return false;
         }
 
+        bool AOption(const NkEntryState &state, const char *nom) {
+                for (usize i = 0; i < state.args.Size(); ++i) {
+                        if (state.args[i] == nom) return true;
+                }
+                return false;
+        }
+
 } // namespace
 
 int nkmain(const NkEntryState &state) {
+        if (AOption(state, "--mesure-son")) {
+                MesurerSonGaucheDroite();
+                return 0;
+        }
         const bool modeMesure = EstModeMesure(state);
         const bool sansPrediction = OptionPresente(state, "--sans-prediction");
         const bool mesurePose = sansPrediction || OptionPresente(state, "--pose");
@@ -769,6 +781,9 @@ int nkmain(const NkEntryState &state) {
         if (modeMesure) {
                 logger.Infof("[MonProjetVR] MODE MESURE : vsync desactivee, %llu images, NkChrono actif\n",
                                  (unsigned long long)imagesMax);
+        }
+        if (modeMono) {
+                logger.Infof("[MonProjetVR] MODE MONO : un seul oeil rendu (comparaison cout stereo)\n");
         }
 
         logger.Infof("[MonProjetVR] CONFIG : %s, charge %d, optimisation niveau %d\n",
@@ -1029,6 +1044,9 @@ int nkmain(const NkEntryState &state) {
                                                                  (double)(ecartVoulu * 1000.f));
                                 } else {
                                         AppliquerEcart(vues, ecartVoulu);
+                                }
+                                if (modeMono) {
+                                        vues[1] = vues[0];
                                 }
                                 if (ecartChange) {
                                         ecartChange = false;
