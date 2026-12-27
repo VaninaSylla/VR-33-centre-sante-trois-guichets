@@ -1,3 +1,4 @@
+nom ; hauteur_m ; largeur_m ; profondeur_m ; statut
 De ce que nous avons pu observer a l'interieur du centre de santé la solidarité du village de nsazomo 
 il y a un couloir qui separe la partie administrative du centre et les chambres des patients 
 pour le moment nous n'avons pas recu les autorisations pour effectuer des mesures . 
