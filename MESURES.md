@@ -150,3 +150,12 @@ Essai du 20/12/2026 : voir la section « Prédiction de pose » plus bas.
 - Le niveau 2 est un peu plus lent que le niveau 1 (charge 8 : plages séparées ; charge 1 : plages qui se recouvrent). Le choix du niveau 1 est confirmé.
 - Même nombre de lignes avant et après (138 et 1104).
 - Comparaison avec Debug : en stéréo, code d'origine, la scène est environ 2,3 fois (charge 1) et 2,1 fois (charge 8) plus rapide en Release.
+
+## Taille des lettres du panneau, vérifiée sur capture (Paolo, 27/12/2026)
+- Machine : i5-11400H, RTX 3050 Laptop, simulateur NKXR, construction Debug, 480 x 480 px par oeil, champ de vision 70 degrés.
+- Méthode : capture de la fenêtre à l'échelle 1:1 (docs/panneau-jalon4.png), hauteur des majuscules comptée en pixels (précision d'environ 1 px). Distance focale : 240 / tan(35°) = 342,8 px.
+- Panneau : 2,00 x 0,70 m à 2,00 m (environ 343 x 121 px sur la capture).
+- Lignes 1 et 2 : 18 px = 0,105 m = 3,0 degrés. Ligne 3 : 15 px = 0,088 m = 2,5 degrés.
+- L'estimation du journal (0,122 m, 24 px) était trop haute : elle supposait une majuscule de 0,7 em et convertissait avec la moyenne de 6,86 px par degré, plus forte que la valeur au centre de l'image (environ 6,0).
+- Choix : position et taille conservées, le texte étant lisible sur la capture (jugement visuel). Pour garder le même angle à une distance d, la hauteur de majuscule est h = 2 x d x tan(angle / 2).
+- Limite : lecture sur écran avec le simulateur, pas dans un casque.
