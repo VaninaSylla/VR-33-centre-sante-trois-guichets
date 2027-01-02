@@ -1,0 +1,12 @@
+﻿Personne P1 ; mode B ; date 02/01/2027 01:44 ; machine PAOLO-66 ; simulateur NKXR
+[2027-01-02 01:42:19.778] [INF] [default] [main.cpp:847 in nkmain] -> [MonProjetVR] parcours : 3 etapes. Touches : T station suivante, E ticket, ESPACE saisir/poser, I/K ecart des yeux, M mode A/B
+[2027-01-02 01:42:24.695] [INF] [default] [main.cpp:901 in nkmain] -> [MonProjetVR] mode B : deplacement continu au stick / ZQSD
+[2027-01-02 01:42:38.524] [INF] [default] [main.cpp:901 in nkmain] -> [MonProjetVR] mode A : teleportation par T
+[2027-01-02 01:42:43.598] [INF] [default] [main.cpp:901 in nkmain] -> [MonProjetVR] mode B : deplacement continu au stick / ZQSD
+[2027-01-02 01:42:44.467] [INF] [default] [main.cpp:901 in nkmain] -> [MonProjetVR] mode A : teleportation par T
+[2027-01-02 01:42:45.112] [INF] [default] [main.cpp:901 in nkmain] -> [MonProjetVR] mode B : deplacement continu au stick / ZQSD
+[2027-01-02 01:42:45.487] [INF] [default] [main.cpp:901 in nkmain] -> [MonProjetVR] mode A : teleportation par T
+[2027-01-02 01:42:56.158] [INF] [default] [main.cpp:945 in nkmain] -> [MonProjetVR] ticket pris : numero 17. Prochain guichet : accueil
+[2027-01-02 01:43:35.060] [INF] [default] [main.cpp:148 in AfficherMesures] -> [MonProjetVR] MESURE finale : 10736 images | temps d'image moyen 6.950 ms (mediane 6.945, p95 8.405, max 26.782) = 143.9 images/s | attente WaitFrame 0.008 ms
+[2027-01-02 01:43:35.061] [INF] [default] [main.cpp:153 in AfficherMesures] -> [MonProjetVR] MESURE finale : preparation du dessin 0.0919 ms (mediane 0.0890, p95 0.1370, max 1.1858) dont scene 0.0314 ms et panneau 0.0096 ms
+inconfort=6 ; prefere=A ; remarque=j'aurai aimer avoir des parcours simples quand meme 

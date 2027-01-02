@@ -1,0 +1,18 @@
+﻿Personne P4 ; mode B ; date 02/01/2027 01:53 ; machine PAOLO-66 ; simulateur NKXR
+[2027-01-02 01:51:42.000] [INF] [default] [main.cpp:847 in nkmain] -> [MonProjetVR] parcours : 3 etapes. Touches : T station suivante, E ticket, ESPACE saisir/poser, I/K ecart des yeux, M mode A/B
+[2027-01-02 01:51:44.745] [INF] [default] [main.cpp:901 in nkmain] -> [MonProjetVR] mode B : deplacement continu au stick / ZQSD
+[2027-01-02 01:51:46.225] [INF] [default] [main.cpp:945 in nkmain] -> [MonProjetVR] ticket pris : numero 17. Prochain guichet : accueil
+[2027-01-02 01:51:52.410] [INF] [default] [main.cpp:1017 in nkmain] -> [MonProjetVR] mode B : arrivee a la station 2 sur 4
+[2027-01-02 01:51:55.825] [INF] [default] [main.cpp:1017 in nkmain] -> [MonProjetVR] mode B : arrivee a la station 2 sur 4
+[2027-01-02 01:51:56.631] [INF] [default] [main.cpp:956 in nkmain] -> [MonProjetVR] ETAPE 1/3 (accueil) terminee en 10.41 s (ticket 17)
+[2027-01-02 01:51:58.534] [INF] [default] [main.cpp:1017 in nkmain] -> [MonProjetVR] mode B : arrivee a la station 3 sur 4
+[2027-01-02 01:51:59.563] [INF] [default] [main.cpp:956 in nkmain] -> [MonProjetVR] ETAPE 2/3 (caisse) terminee en 2.93 s (ticket 17)
+[2027-01-02 01:52:01.317] [INF] [default] [main.cpp:1017 in nkmain] -> [MonProjetVR] mode B : arrivee a la station 4 sur 4
+[2027-01-02 01:52:02.172] [INF] [default] [main.cpp:956 in nkmain] -> [MonProjetVR] ETAPE 3/3 (consultation) terminee en 2.61 s (ticket 17)
+[2027-01-02 01:52:02.172] [INF] [default] [main.cpp:961 in nkmain] -> [MonProjetVR] PARCOURS termine en 15.95 s, 0 erreur(s). E pour recommencer
+[2027-01-02 01:52:09.862] [INF] [default] [main.cpp:1017 in nkmain] -> [MonProjetVR] mode B : arrivee a la station 3 sur 4
+[2027-01-02 01:52:11.446] [INF] [default] [main.cpp:1017 in nkmain] -> [MonProjetVR] mode B : arrivee a la station 1 sur 4
+[2027-01-02 01:52:15.361] [INF] [default] [main.cpp:1017 in nkmain] -> [MonProjetVR] mode B : arrivee a la station 1 sur 4
+[2027-01-02 01:52:20.929] [INF] [default] [main.cpp:148 in AfficherMesures] -> [MonProjetVR] MESURE finale : 5510 images | temps d'image moyen 6.943 ms (mediane 6.945, p95 8.285, max 11.697) = 144.0 images/s | attente WaitFrame 0.009 ms
+[2027-01-02 01:52:20.929] [INF] [default] [main.cpp:153 in AfficherMesures] -> [MonProjetVR] MESURE finale : preparation du dessin 0.0944 ms (mediane 0.0830, p95 0.1530, max 0.5949) dont scene 0.0316 ms et panneau 0.0041 ms
+inconfort=7 ; prefere=B ; remarque=C'est simple et très assez cool de toute façon 

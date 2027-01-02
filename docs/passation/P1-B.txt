@@ -1,0 +1,15 @@
+﻿Personne P1 ; mode B ; date 02/01/2027 02:02 ; machine PAOLO-66 ; simulateur NKXR
+[2027-01-02 02:00:54.203] [INF] [default] [main.cpp:847 in nkmain] -> [MonProjetVR] parcours : 3 etapes. Touches : T station suivante, E ticket, ESPACE saisir/poser, I/K ecart des yeux, M mode A/B
+[2027-01-02 02:00:55.654] [INF] [default] [main.cpp:901 in nkmain] -> [MonProjetVR] mode B : deplacement continu au stick / ZQSD
+[2027-01-02 02:00:56.826] [INF] [default] [main.cpp:945 in nkmain] -> [MonProjetVR] ticket pris : numero 17. Prochain guichet : accueil
+[2027-01-02 02:01:03.943] [INF] [default] [main.cpp:1017 in nkmain] -> [MonProjetVR] mode B : arrivee a la station 2 sur 4
+[2027-01-02 02:01:05.096] [INF] [default] [main.cpp:956 in nkmain] -> [MonProjetVR] ETAPE 1/3 (accueil) terminee en 8.27 s (ticket 17)
+[2027-01-02 02:01:07.823] [INF] [default] [main.cpp:1017 in nkmain] -> [MonProjetVR] mode B : arrivee a la station 3 sur 4
+[2027-01-02 02:01:08.996] [INF] [default] [main.cpp:956 in nkmain] -> [MonProjetVR] ETAPE 2/3 (caisse) terminee en 3.90 s (ticket 17)
+[2027-01-02 02:01:10.420] [INF] [default] [main.cpp:1017 in nkmain] -> [MonProjetVR] mode B : arrivee a la station 4 sur 4
+[2027-01-02 02:01:11.608] [INF] [default] [main.cpp:956 in nkmain] -> [MonProjetVR] ETAPE 3/3 (consultation) terminee en 2.61 s (ticket 17)
+[2027-01-02 02:01:11.608] [INF] [default] [main.cpp:961 in nkmain] -> [MonProjetVR] PARCOURS termine en 14.78 s, 0 erreur(s). E pour recommencer
+[2027-01-02 02:01:16.543] [INF] [default] [main.cpp:1017 in nkmain] -> [MonProjetVR] mode B : arrivee a la station 1 sur 4
+[2027-01-02 02:01:19.577] [INF] [default] [main.cpp:148 in AfficherMesures] -> [MonProjetVR] MESURE finale : 3562 images | temps d'image moyen 6.943 ms (mediane 6.945, p95 8.185, max 11.159) = 144.0 images/s | attente WaitFrame 0.008 ms
+[2027-01-02 02:01:19.578] [INF] [default] [main.cpp:153 in AfficherMesures] -> [MonProjetVR] MESURE finale : preparation du dessin 0.0827 ms (mediane 0.0750, p95 0.1250, max 0.3291) dont scene 0.0292 ms et panneau 0.0036 ms
+inconfort=7 ; prefere=B ; remarque=super et apres on dirait que je n'avais pas vraiment compris le sujet en question 

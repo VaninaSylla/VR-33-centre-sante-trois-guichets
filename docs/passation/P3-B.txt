@@ -1,0 +1,14 @@
+﻿Personne P3 ; mode B ; date 02/01/2027 01:50 ; machine PAOLO-66 ; simulateur NKXR
+[2027-01-02 01:49:13.761] [INF] [default] [main.cpp:847 in nkmain] -> [MonProjetVR] parcours : 3 etapes. Touches : T station suivante, E ticket, ESPACE saisir/poser, I/K ecart des yeux, M mode A/B
+[2027-01-02 01:49:14.834] [INF] [default] [main.cpp:901 in nkmain] -> [MonProjetVR] mode B : deplacement continu au stick / ZQSD
+[2027-01-02 01:49:18.875] [INF] [default] [main.cpp:945 in nkmain] -> [MonProjetVR] ticket pris : numero 17. Prochain guichet : accueil
+[2027-01-02 01:49:30.659] [INF] [default] [main.cpp:1017 in nkmain] -> [MonProjetVR] mode B : arrivee a la station 2 sur 4
+[2027-01-02 01:49:35.079] [INF] [default] [main.cpp:956 in nkmain] -> [MonProjetVR] ETAPE 1/3 (accueil) terminee en 16.20 s (ticket 17)
+[2027-01-02 01:49:38.814] [INF] [default] [main.cpp:1017 in nkmain] -> [MonProjetVR] mode B : arrivee a la station 3 sur 4
+[2027-01-02 01:49:41.190] [INF] [default] [main.cpp:956 in nkmain] -> [MonProjetVR] ETAPE 2/3 (caisse) terminee en 6.11 s (ticket 17)
+[2027-01-02 01:49:45.027] [INF] [default] [main.cpp:1017 in nkmain] -> [MonProjetVR] mode B : arrivee a la station 4 sur 4
+[2027-01-02 01:49:48.220] [INF] [default] [main.cpp:956 in nkmain] -> [MonProjetVR] ETAPE 3/3 (consultation) terminee en 7.03 s (ticket 17)
+[2027-01-02 01:49:48.220] [INF] [default] [main.cpp:961 in nkmain] -> [MonProjetVR] PARCOURS termine en 29.35 s, 0 erreur(s). E pour recommencer
+[2027-01-02 01:49:54.267] [INF] [default] [main.cpp:148 in AfficherMesures] -> [MonProjetVR] MESURE finale : 5739 images | temps d'image moyen 6.942 ms (mediane 6.945, p95 8.425, max 11.676) = 144.0 images/s | attente WaitFrame 0.008 ms
+[2027-01-02 01:49:54.267] [INF] [default] [main.cpp:153 in AfficherMesures] -> [MonProjetVR] MESURE finale : preparation du dessin 0.0860 ms (mediane 0.0790, p95 0.1270, max 0.3833) dont scene 0.0304 ms et panneau 0.0063 ms
+inconfort=6 ; prefere=B ; remarque=C'est immersif et je me sens vraiment dan sles déplacements 

@@ -1,0 +1,8 @@
+﻿Personne P2 ; mode B ; date 02/01/2027 01:46 ; machine PAOLO-66 ; simulateur NKXR
+[2027-01-02 01:44:59.321] [INF] [default] [main.cpp:847 in nkmain] -> [MonProjetVR] parcours : 3 etapes. Touches : T station suivante, E ticket, ESPACE saisir/poser, I/K ecart des yeux, M mode A/B
+[2027-01-02 01:45:00.262] [INF] [default] [main.cpp:901 in nkmain] -> [MonProjetVR] mode B : deplacement continu au stick / ZQSD
+[2027-01-02 01:45:05.831] [INF] [default] [main.cpp:901 in nkmain] -> [MonProjetVR] mode A : teleportation par T
+[2027-01-02 01:45:06.361] [INF] [default] [main.cpp:945 in nkmain] -> [MonProjetVR] ticket pris : numero 17. Prochain guichet : accueil
+[2027-01-02 01:45:38.412] [INF] [default] [main.cpp:148 in AfficherMesures] -> [MonProjetVR] MESURE finale : 5536 images | temps d'image moyen 6.943 ms (mediane 6.945, p95 8.265, max 11.794) = 144.0 images/s | attente WaitFrame 0.008 ms
+[2027-01-02 01:45:38.412] [INF] [default] [main.cpp:153 in AfficherMesures] -> [MonProjetVR] MESURE finale : preparation du dessin 0.0873 ms (mediane 0.0810, p95 0.1250, max 0.3085) dont scene 0.0316 ms et panneau 0.0050 ms
+inconfort=3 ; prefere=B ; remarque=tres complexe comme j'aime ainsi que les déplacements sont fluides

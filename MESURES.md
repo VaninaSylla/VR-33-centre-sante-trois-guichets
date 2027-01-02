@@ -166,3 +166,19 @@ Essai du 20/12/2026 : voir la section « Prédiction de pose » plus bas.
 - Source consultation `(1,70; 1,10; 0,00)` : RMS gauche 0,0000 / RMS droite 0,0929 -> plus fort à droite.
 - Constat : la spatialisation place bien l'appel du côté du guichet concerné.
 - Limite : mesure en tampon stéréo du moteur (pas de HRTF/binaural casque), sans casque VR disponible. Une mesure sur casque OpenXR reste à faire.
+
+## Passation : mode A (téléportation) et mode B (continu), 5 personnes (Paolo, 02/01/2027)
+- Machine PAOLO-66 (i5-11400H, RTX 3050 Laptop), simulateur NKXR, construction Debug, sans casque. Participants : proches de Paolo (cousins et frères), accord demandé. Ordre : A-B, B-A, A-B, B-A, A-B. Fichiers bruts : docs/passation/.
+
+| Personne | Temps A (s) | Erreurs A | Inconfort A | Temps B (s) | Erreurs B | Inconfort B | Préférence finale |
+|---|---|---|---|---|---|---|---|
+| P1 | 15,27 | 0 | 5 | 14,78 | 0 | 7 | B |
+| P2 | 16,97 | 3 | 5 | 14,62 | 0 | 5 | contradictoire |
+| P3 | 7,58 | 0 | 8 | 29,35 | 0 | 6 | B |
+| P4 | 3,74 | 0 | 2 | 15,95 | 0 | 7 | B |
+| P5 | 2,31 | 0 | 5 | 18,29 | 0 | 7 | B |
+
+- Temps médian : A 7,58 s, B 15,95 s. Erreurs : A 3, B 0. Inconfort moyen : A 5,0, B 6,4.
+- Temps d'image moyen des 10 séances retenues : 6,942 à 7,025 ms.
+- P1 et P2 n'avaient pas terminé leur premier essai en mode B (retour en mode A avec la touche virgule). Ils l'ont refait ; les premiers essais sont gardés (fichiers -essai1).
+- Limites : 5 proches, de nuit, sur écran ; effet d'apprentissage, surtout pour les essais refaits ; en mode A certaines étapes durent moins de 1 s (appuis rapides) ; échelle d'inconfort (0 = à l'aise, 10 = très mal) peut-être comprise comme une note de satisfaction. Ces résultats décrivent ces séances et ne permettent pas de généraliser.

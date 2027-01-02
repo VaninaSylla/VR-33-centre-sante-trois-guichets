@@ -78,3 +78,9 @@ Facile à écrire et à relire, sans bibliothèque. Peu extensible.
 **Choix** : option A, niveau 1 par défaut (--optim 1) ; le niveau 2 reste disponible dans le programme comme essai.
 
 **Raison** : mesuré sur ma machine (voir MESURES.md) : A réduit la scène de 40,9 % (charge 1) et 44,1 % (charge 8) ; B n'apporte rien (0,0541 contre 0,0527 ms en face des objets ; 0,0143 contre 0,0147 ms de dos, plages de passages qui se recouvrent), le test d'élimination coûtant autant que ce qu'il évite. Le nombre de lignes tracées est identique (138 par image), donc l'image est la même. Limites : construction Debug, processeur seulement, scène simple.
+
+## Décision 6 : station atteinte en mode B (semaine 5)
+**Problème** : en mode B, marcher jusqu'à un guichet ne permettait pas de présenter le ticket.
+**Option A** : obliger à finir avec la touche T. **Option B** : déduire la station de la position (rayon de 1 m).
+**Choix** : option B.
+**Raison** : l'option A mélangerait les deux modes que l'étude compare.
