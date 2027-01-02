@@ -26,6 +26,4 @@ Tout ce que l'équipe n'a pas fait elle-même, avec sa source.
 - Paolo, 16/12/2026 : correction BOM et avertissements, notes de mesures, code du panneau de src/main.cpp .
 
 
-- Claude (Anthropic) : script outils/verifier_objets.ps1 (controle du tableau des objets), lu par Iris. 
-- Claude (Anthropic) : station atteinte en mode B (src/main.cpp) et script outils/passation.ps1, compiles et testes par Paolo.
-- Claude (Anthropic) : section de passation de MESURES.md, décision 6 et journal de la semaine 5, rédigés à partir de mes résultats.
+-
