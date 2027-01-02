@@ -27,3 +27,4 @@ Tout ce que l'équipe n'a pas fait elle-même, avec sa source.
 
 
 - Claude (Anthropic) : script outils/verifier_objets.ps1 (controle du tableau des objets), lu par Iris. 
+- Claude (Anthropic) : station atteinte en mode B (src/main.cpp) et script outils/passation.ps1, compiles et testes par Paolo.

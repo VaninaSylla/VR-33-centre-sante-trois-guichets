@@ -54,6 +54,7 @@ NK_REGISTER_ENTRY_APPDATA_UPDATER(ConfigureAppData)
 namespace {
 
         // Les touches : si le compilateur refuse un nom, c'est ici (et seulement ici) qu'on le change.
+        const float32 kRayonStation = 1.0f;   // mètres autour d'une station (mode B)
         const NkKey kToucheTeleport = NkKey::NK_T;
         const NkKey kToucheSaisir = NkKey::NK_SPACE;
         const NkKey kToucheTicket = NkKey::NK_E;
@@ -948,6 +949,8 @@ int nkmain(const NkEntryState &state) {
                                         }
                                 } else if (station == 0) {
                                         logger.Infof("[MonProjetVR] presentez le ticket a un guichet : prochain guichet : %s\n", noms[etape]);
+                                } else if (station < 0) {
+                                        logger.Infof("[MonProjetVR] approchez-vous d'un guichet pour presenter le ticket\n");
                                 } else if (station == stationAttendue[etape]) {
                                         const float64 sec = chronoEtape.Reset().seconds;
                                         logger.Infof("[MonProjetVR] ETAPE %d/%d (%s) terminee en %.2f s (ticket %d)\n", (int)(etape + 1),
@@ -997,6 +1000,21 @@ int nkmain(const NkEntryState &state) {
                                 decalage.x += (avant.x * avance + droite.x * droiteAxe) * pas;
                                 decalage.z += (avant.z * avance + droite.z * droiteAxe) * pas;
                                 PositionnerEcoute({ decalage.x, decalage.y, decalage.z });
+                        }
+                        // En mode B, la station atteinte est déduite de la position : sans cela, le
+                        // ticket ne peut être présenté qu'après une téléportation (touche T).
+                        const float32 px = decalage.x + vues[0].position.x;
+                        const float32 pz = decalage.z + vues[0].position.z;
+                        int32 proche = -1;
+                        for (int32 i = 0; i < nbStations; ++i) {
+                                const float32 ex = px - stations[i].x;
+                                const float32 ez = pz - stations[i].z;
+                                if (ex * ex + ez * ez <= kRayonStation * kRayonStation) proche = i;
+                        }
+                        if (proche != station) {
+                                station = proche;
+                                if (station >= 0)
+                                        logger.Infof("[MonProjetVR] mode B : arrivee a la station %d sur %d\n", (int)(station + 1), (int)nbStations);
                         }
                 }
                 if (!tourne) break;
