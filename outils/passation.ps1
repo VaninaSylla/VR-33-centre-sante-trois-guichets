@@ -9,7 +9,7 @@ New-Item -ItemType Directory -Force docs\passation | Out-Null
 $sortie = "docs\passation\$Personne-$Mode.txt"
 if (Test-Path $sortie) { Write-Host "$sortie existe deja : seance non relancee."; exit 1 }
 $env:NK_LOG_CONSOLE = "1"
-if ($Mode -eq 'B') { Write-Host "MODE B : appuyer sur M des l'ouverture de la fenetre." }
+if ($Mode -eq 'B') { Write-Host "MODE B : appuyer sur la virgule (,) des l'ouverture de la fenetre." }
 Write-Host "Fermer la fenetre a la fin du parcours."
 
 $lignes = & $Exe 2>&1 | ForEach-Object { "$_" } |
