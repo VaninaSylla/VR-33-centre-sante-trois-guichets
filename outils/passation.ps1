@@ -15,7 +15,7 @@ Write-Host "Fermer la fenetre a la fin du parcours."
 $lignes = & $Exe 2>&1 | ForEach-Object { "$_" } |
     Select-String -Pattern "mode [AB] :|ticket pris|ETAPE |renvoie|PARCOURS|MESURE finale" |
     ForEach-Object { $_.Line }
-if (-not ($lignes -match "PARCOURS")) { Write-Host "Attention : parcours non termine." }
+if (-not ($lignes -match "PARCOURS termine")) { Write-Host "Attention : parcours non termine." }
 
 $inconfort = Read-Host "Inconfort de 0 a 10"
 $prefere = Read-Host "Mode prefere (A, B, ou ? apres le premier passage)"
